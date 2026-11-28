@@ -23,6 +23,7 @@ import spock.lang.Requires
 import spock.lang.Specification
 
 import java.time.Duration
+import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -545,30 +546,39 @@ class DockerImageIntegrationSpec extends Specification {
   def "history"() {
     given:
     dockerClient.pull(null, null, CONSTANTS.imageRepo, CONSTANTS.imageTag)
+    // the image id depends on the engine's image store (classic vs. containerd),
+    // so we compare with the engine's own view instead of a fixed constant.
+    def imageInspection = dockerClient.inspectImage(CONSTANTS.imageName).content
 
     when:
     def history = dockerClient.history(CONSTANTS.imageName).content
 
     then:
+    imageInspection.repoDigests.contains(CONSTANTS.imageDigest)
     List<String> imageIds = history.collect { it.id }
-    imageIds.first() == CONSTANTS.imageId
+    imageIds.first() == imageInspection.id
     imageIds.last() =~ ".+"
   }
 
   def "list images"() {
     given:
     dockerClient.pull(null, null, CONSTANTS.imageName)
+    // the image id and created timestamp depend on the engine's image store (classic vs. containerd),
+    // so we compare with the engine's own view instead of fixed constants.
+    def imageInspection = dockerClient.inspectImage(CONSTANTS.imageName).content
 
     when:
     def images = dockerClient.images().content
 
     then:
+    imageInspection.repoDigests.contains(CONSTANTS.imageDigest)
     def imageById = images.find {
-      it.id == CONSTANTS.imageId
+      it.id == imageInspection.id
     }
-    imageById?.created == CONSTANTS.imageCreated
-    imageById?.parentId =~ ".*"
-    (imageById?.repoTags == null || imageById.repoTags.contains(CONSTANTS.imageName))
+    imageById != null
+    imageById.created == Instant.parse(imageInspection.created).epochSecond
+    imageById.parentId =~ ".*"
+    (imageById.repoTags == null || imageById.repoTags.contains(CONSTANTS.imageName))
   }
 
   def "list images with intermediate layers"() {
