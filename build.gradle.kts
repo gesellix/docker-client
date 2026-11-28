@@ -15,8 +15,8 @@ val dependencyVersions = listOf(
   "org.bouncycastle:bcpkix-jdk18on:1.87",
   "org.codehaus.groovy:groovy:3.0.25",
   "org.codehaus.groovy:groovy-json:3.0.25",
-  "org.apache.groovy:groovy:4.0.33",
-  "org.apache.groovy:groovy-json:4.0.33",
+  "org.apache.groovy:groovy:6.0.0",
+  "org.apache.groovy:groovy-json:6.0.0",
   "org.jetbrains:annotations:26.1.0",
   "org.junit:junit-bom:6.1.3",
 )
