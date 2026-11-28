@@ -6,8 +6,6 @@ class TestConstants {
   final String imageTag
   final String imageName
   final String imageDigest
-  final String imageId
-  final int imageCreated
   final String volumeTarget
 
   final Map<String, Closure<Boolean>> versionDetails = [:]
@@ -15,20 +13,11 @@ class TestConstants {
   static TestConstants CONSTANTS = new TestConstants()
 
   TestConstants() {
-    // docker inspect --format "{{ json .Created }}, Id: {{ json .Id }}, Digests: {{ json .RepoDigests }}" gesellix/echo-server:2.0.0-202606131519
+    // docker inspect --format "{{ json .RepoDigests }}" gesellix/echo-server:2.0.0-202606131519
+    imageDigest = "gesellix/echo-server@sha256:2b721139e29a631c701f544855c0a466caad1e591433b5fa91f4988a8a52277a"
     if (LocalDocker.isNativeWindows()) {
-      imageDigest = "gesellix/echo-server@sha256:2b721139e29a631c701f544855c0a466caad1e591433b5fa91f4988a8a52277a"
-      imageId = "sha256:83645f4f5e4284555f624b0a7c61af2aee44e75e196072c5311a75d300058f73"
-      imageCreated = 1781357606
       volumeTarget = "C:/my-volume"
     } else {
-      imageDigest = "gesellix/echo-server@sha256:2b721139e29a631c701f544855c0a466caad1e591433b5fa91f4988a8a52277a"
-      // this one works on GitHub
-      imageId = "sha256:b26757d4392fdba15dbf20fe3c5e6c13b6fbcf9324532f8ae3bfea104511e4bc"
-      imageCreated = 1781356898
-      // this one works for containerd
-//      imageId = "sha256:2b721139e29a631c701f544855c0a466caad1e591433b5fa91f4988a8a52277a"
-//      imageCreated = 1781357278
       volumeTarget = "/my-volume"
     }
     imageRepo = "gesellix/echo-server"
