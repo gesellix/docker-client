@@ -15,8 +15,8 @@ val dependencyVersions = listOf(
   "org.bouncycastle:bcpkix-jdk18on:1.87",
   "org.codehaus.groovy:groovy:3.0.25",
   "org.codehaus.groovy:groovy-json:3.0.25",
-  "org.apache.groovy:groovy:6.0.0",
-  "org.apache.groovy:groovy-json:6.0.0",
+  "org.apache.groovy:groovy:4.0.33",
+  "org.apache.groovy:groovy-json:4.0.33",
   "org.jetbrains:annotations:26.1.0",
   "org.junit:junit-bom:6.1.3",
 )
@@ -57,7 +57,7 @@ allprojects {
       // https://docs.gradle.org/current/userguide/resolution_rules.html
       dependencySubstitution {
         substitute(module("org.bouncycastle:bcpkix-jdk15on"))
-            .using(module("org.bouncycastle:bcpkix-jdk18on:1.85"))
+            .using(module("org.bouncycastle:bcpkix-jdk18on:1.87"))
       }
     }
   }
