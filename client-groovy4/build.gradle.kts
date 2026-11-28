@@ -82,7 +82,7 @@ dependencies {
   implementation(libs.groovy4json)
 
   api(libs.moshi)
-  implementation("com.google.re2j:re2j:1.9")
+  implementation(libs.re2j)
 
   implementation(libs.slf4j)
   testImplementation("ch.qos.logback:logback-classic:${libs.versions.logbackVersionrange.get()}!!${libs.versions.logback.get()}")

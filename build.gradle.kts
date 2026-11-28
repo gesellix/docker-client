@@ -19,6 +19,8 @@ val dependencyVersions = listOf(
   "org.apache.groovy:groovy-json:4.0.33",
   "org.jetbrains:annotations:26.1.0",
   "org.junit:junit-bom:6.1.3",
+  // also required by transitive dependencies (e.g. de.gesellix:docker-compose)
+  "com.google.re2j:re2j:${libs.versions.re2j.get()}",
 )
 
 val dependencyVersionsByGroup = mapOf<String, String>()
