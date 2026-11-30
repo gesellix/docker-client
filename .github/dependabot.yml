@@ -14,6 +14,12 @@ updates:
     schedule:
       interval: "daily"
     open-pull-requests-limit: 20
+    cooldown:
+      # Dependabot defaults to 3 days since 2026-07-14, but our own artifacts should be updated immediately.
+      # https://github.blog/changelog/2026-07-14-dependabot-version-updates-introduce-default-package-cooldown/
+      default-days: 3
+      exclude:
+        - "de.gesellix*"
     groups:
       # https://github.blog/2023-08-24-a-faster-way-to-manage-version-updates-with-dependabot/
       # https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#groups
