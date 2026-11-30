@@ -102,7 +102,7 @@ dependencies {
   testImplementation("org.spockframework:spock-core:2.5-groovy-4.0")
   testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")
   testRuntimeOnly("org.objenesis:objenesis:3.6")
-  testImplementation("org.mockito:mockito-core:5.24.0")
+  testImplementation("org.mockito:mockito-core:5.25.0")
 
   testImplementation("org.apache.commons:commons-lang3:3.22.0")
 }
