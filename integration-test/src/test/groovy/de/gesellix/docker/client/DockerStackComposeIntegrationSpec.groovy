@@ -44,8 +44,8 @@ class DockerStackComposeIntegrationSpec extends Specification {
     def swarmConfig = dockerClient.newSwarmInitRequest()
     dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null))
 
-    dockerClient.createNetwork(new NetworkCreateRequest("an-ext-network", null,
-        "overlay", null, null, null, null, null, null, null, null, null, null
+    dockerClient.createNetwork(new NetworkCreateRequest("an-ext-network", "overlay",
+        null, null, null, null, null, null, null, null, null, null, null
     ))
 
     def composeStream = composeFilePath.toFile().newInputStream()
@@ -92,6 +92,7 @@ class DockerStackComposeIntegrationSpec extends Specification {
               it.noCopy = false
               it.labels = ['com.docker.stack.namespace': namespace]
             },
+            null,
             null
         )
     ]

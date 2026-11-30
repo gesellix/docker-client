@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 
 import de.gesellix.docker.client.EngineResponseContent;
 import de.gesellix.docker.remote.api.EngineApiClient;
-import de.gesellix.docker.remote.api.IdResponse;
+import de.gesellix.docker.remote.api.IDResponse;
 import de.gesellix.docker.remote.api.Secret;
 import de.gesellix.docker.remote.api.SecretCreateRequest;
 import de.gesellix.docker.remote.api.SecretSpec;
@@ -26,16 +26,16 @@ public class ManageSecretClient implements ManageSecret {
   }
 
   @Override
-  public EngineResponseContent<IdResponse> createSecret(String name, byte[] secretData, Map<String, String> labels) {
+  public EngineResponseContent<IDResponse> createSecret(String name, byte[] secretData, Map<String, String> labels) {
     log.info("docker secret create");
     String secretDataBase64 = Base64.getEncoder().encodeToString(secretData);
     SecretCreateRequest secretConfig = new SecretCreateRequest(name, labels, secretDataBase64, null, null);
-    IdResponse secretCreate = client.getSecretApi().secretCreate(secretConfig);
+    IDResponse secretCreate = client.getSecretApi().secretCreate(secretConfig);
     return new EngineResponseContent<>(secretCreate);
   }
 
   @Override
-  public EngineResponseContent<IdResponse> createSecret(String name, byte[] secretData) {
+  public EngineResponseContent<IDResponse> createSecret(String name, byte[] secretData) {
     return createSecret(name, secretData, new HashMap<>());
   }
 

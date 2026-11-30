@@ -95,7 +95,6 @@ class DockerClientImplIntegrationSpec extends Specification {
     def authPlain = new AuthConfig(
         authDetails.username,
         authDetails.password,
-        null,
         authDetails.serveraddress)
 
     when:

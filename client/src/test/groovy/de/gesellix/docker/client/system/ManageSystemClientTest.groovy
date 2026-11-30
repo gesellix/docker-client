@@ -30,7 +30,7 @@ class ManageSystemClientTest extends Specification {
     def systemDf = service.systemDf()
 
     then:
-    1 * systemApi.systemDataUsage() >> dataUsageResponse
+    1 * systemApi.systemDataUsage(null, true) >> dataUsageResponse
     systemDf.content == dataUsageResponse
   }
 

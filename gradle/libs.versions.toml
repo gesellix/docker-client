@@ -46,7 +46,7 @@ okhttpMockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.r
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 okioJvm = { module = "com.squareup.okio:okio-jvm", version.ref = "okio" }
 re2j = { module = "com.google.re2j:re2j", version.ref = "re2j" }
-remoteApi = { module = "de.gesellix:docker-remote-api-model-1-44", version.ref = "remoteApi" }
+remoteApi = { module = "de.gesellix:docker-remote-api-model-1-52", version.ref = "remoteApi" }
 slf4j = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 
 [bundles]

@@ -24,7 +24,7 @@ public class ManageSystemClient implements ManageSystem {
   @Override
   public EngineResponseContent<SystemDataUsageResponse> systemDf() {
     log.info("docker system df");
-    SystemDataUsageResponse systemDataUsage = client.getSystemApi().systemDataUsage();
+    SystemDataUsageResponse systemDataUsage = client.getSystemApi().systemDataUsage(null, true);
     return new EngineResponseContent<>(systemDataUsage);
   }
 

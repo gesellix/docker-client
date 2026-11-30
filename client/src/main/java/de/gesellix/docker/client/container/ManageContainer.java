@@ -14,7 +14,7 @@ import de.gesellix.docker.remote.api.ExecConfig;
 import de.gesellix.docker.remote.api.ExecInspectResponse;
 import de.gesellix.docker.remote.api.ExecStartConfig;
 import de.gesellix.docker.remote.api.FilesystemChange;
-import de.gesellix.docker.remote.api.IdResponse;
+import de.gesellix.docker.remote.api.IDResponse;
 import de.gesellix.docker.remote.api.client.ContainerApi;
 import de.gesellix.docker.remote.api.core.Frame;
 import de.gesellix.docker.remote.api.core.StreamCallback;
@@ -41,9 +41,9 @@ public interface ManageContainer {
                             Boolean logs, Boolean stream, Boolean stdin, Boolean stdout, Boolean stderr,
                             WebSocketListener listener);
 
-  EngineResponseContent<IdResponse> commit(String container, Map query);
+  EngineResponseContent<IDResponse> commit(String container, Map query);
 
-  EngineResponseContent<IdResponse> commit(String container, Map query, Map config);
+  EngineResponseContent<IDResponse> commit(String container, Map query, Map config);
 
   EngineResponseContent<Map<String, Object>> getArchiveStats(String container, String path);
 
@@ -61,15 +61,15 @@ public interface ManageContainer {
 
   EngineResponseContent<List<FilesystemChange>> diff(String container);
 
-  EngineResponseContent<IdResponse> createExec(String container, ExecConfig execConfig);
+  EngineResponseContent<IDResponse> createExec(String container, ExecConfig execConfig);
 
   void startExec(String execId, ExecStartConfig execStartConfig, StreamCallback<Frame> callback, Duration timeout);
 
   EngineResponseContent<ExecInspectResponse> inspectExec(String execId);
 
-  EngineResponseContent<IdResponse> exec(String container, List<String> command, StreamCallback<Frame> callback, Duration timeout);
+  EngineResponseContent<IDResponse> exec(String container, List<String> command, StreamCallback<Frame> callback, Duration timeout);
 
-  EngineResponseContent<IdResponse> exec(String container, List<String> command, StreamCallback<Frame> callback, Duration timeout, Map<String, Object> execConfig);
+  EngineResponseContent<IDResponse> exec(String container, List<String> command, StreamCallback<Frame> callback, Duration timeout, Map<String, Object> execConfig);
 
   void resizeExec(String exec, Integer height, Integer width);
 

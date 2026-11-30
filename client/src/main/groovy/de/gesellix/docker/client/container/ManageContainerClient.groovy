@@ -19,7 +19,7 @@ import de.gesellix.docker.remote.api.ExecInspectResponse
 import de.gesellix.docker.remote.api.ExecStartConfig
 import de.gesellix.docker.remote.api.FilesystemChange
 import de.gesellix.docker.remote.api.HealthConfig
-import de.gesellix.docker.remote.api.IdResponse
+import de.gesellix.docker.remote.api.IDResponse
 import de.gesellix.docker.remote.api.client.ContainerApi
 import de.gesellix.docker.remote.api.core.ClientException
 import de.gesellix.docker.remote.api.core.Frame
@@ -83,7 +83,7 @@ class ManageContainerClient implements ManageContainer {
   }
 
   @Override
-  EngineResponseContent<IdResponse> commit(String container, Map query, Map config = [:]) {
+  EngineResponseContent<IDResponse> commit(String container, Map query, Map config = [:]) {
     log.info("docker commit")
 
     Map finalQuery = query ?: [:]
@@ -91,7 +91,7 @@ class ManageContainerClient implements ManageContainer {
 
     config = config ?: [:]
 
-    IdResponse imageCommit = client.imageApi.imageCommit(
+    IDResponse imageCommit = client.imageApi.imageCommit(
         container,
         query.repo as String, query.tag as String,
         query.comment as String, query.author as String,
@@ -107,12 +107,12 @@ class ManageContainerClient implements ManageContainer {
             config.ArgsEscaped as Boolean, config.Image as String, config.Volumes as Map,
             config.WorkingDir as String,
             config.Entrypoint instanceof String ? [config.Entrypoint as String] : config.Entrypoint as List,
-            config.NetworkDisabled as Boolean, config.MacAddress as String,
+            config.NetworkDisabled as Boolean,
             config.OnBuild as List, config.Labels as Map,
             config.StopSignal as String, config.StopTimeout as Integer,
             config.Shell as List
         ))
-    return new EngineResponseContent<IdResponse>(imageCommit)
+    return new EngineResponseContent<IDResponse>(imageCommit)
   }
 
   @Override
@@ -180,10 +180,10 @@ class ManageContainerClient implements ManageContainer {
   }
 
   @Override
-  EngineResponseContent<IdResponse> createExec(String containerId, ExecConfig execConfig) {
+  EngineResponseContent<IDResponse> createExec(String containerId, ExecConfig execConfig) {
     log.info("docker create exec on '${containerId}'")
-    IdResponse containerExec = client.execApi.containerExec(containerId, execConfig)
-    return new EngineResponseContent<IdResponse>(containerExec)
+    IDResponse containerExec = client.execApi.containerExec(containerId, execConfig)
+    return new EngineResponseContent<IDResponse>(containerExec)
   }
 
   @Override
@@ -200,7 +200,7 @@ class ManageContainerClient implements ManageContainer {
   }
 
   @Override
-  EngineResponseContent<IdResponse> exec(String containerId, List<String> command,
+  EngineResponseContent<IDResponse> exec(String containerId, List<String> command,
                                          StreamCallback<Frame> callback, Duration timeout,
                                          Map<String, Object> execConfig = [
                                              "Detach"     : false,
@@ -221,7 +221,7 @@ class ManageContainerClient implements ManageContainer {
         null,
         null)
 
-    EngineResponseContent<IdResponse> execCreateResult = createExec(containerId, actualExecConfig)
+    EngineResponseContent<IDResponse> execCreateResult = createExec(containerId, actualExecConfig)
     String execId = execCreateResult.content.id
     ExecStartConfig execStartConfig = new ExecStartConfig(
         (execConfig.Detach ?: false) as Boolean,

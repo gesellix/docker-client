@@ -3,7 +3,7 @@ package de.gesellix.docker.client.volume
 import com.squareup.moshi.Moshi
 import de.gesellix.docker.remote.api.EngineApiClient
 import de.gesellix.docker.remote.api.Volume
-import de.gesellix.docker.remote.api.VolumeCreateOptions
+import de.gesellix.docker.remote.api.VolumeCreateRequest
 import de.gesellix.docker.remote.api.VolumeListResponse
 import de.gesellix.docker.remote.api.VolumePruneResponse
 import de.gesellix.docker.remote.api.client.VolumeApi
@@ -71,7 +71,7 @@ class ManageVolumeClientTest extends Specification {
     def volumeApi = Mock(VolumeApi)
     client.volumeApi >> volumeApi
     def volumeResponse = Mock(Volume)
-    def volumeCreateOptions = new VolumeCreateOptions()
+    def volumeCreateOptions = new VolumeCreateRequest()
     volumeCreateOptions.setName("my-fancy-volume")
     volumeCreateOptions.setDriver("local")
     volumeCreateOptions.setDriverOpts([:])
@@ -80,7 +80,7 @@ class ManageVolumeClientTest extends Specification {
     def volume = service.createVolume(volumeCreateOptions)
 
     then:
-    1 * volumeApi.volumeCreate(new VolumeCreateOptions("my-fancy-volume", "local", [:], null, null)) >> volumeResponse
+    1 * volumeApi.volumeCreate(new VolumeCreateRequest("my-fancy-volume", "local", [:], null, null)) >> volumeResponse
     volume.content == volumeResponse
   }
 
@@ -89,7 +89,7 @@ class ManageVolumeClientTest extends Specification {
     def volumeApi = Mock(VolumeApi)
     client.volumeApi >> volumeApi
     def volumeResponse = Mock(Volume)
-    def volumeConfig = new VolumeCreateOptions("my-volume", "local", [:], [:], null)
+    def volumeConfig = new VolumeCreateRequest("my-volume", "local", [:], [:], null)
 
     when:
     def volume = service.createVolume(volumeConfig)

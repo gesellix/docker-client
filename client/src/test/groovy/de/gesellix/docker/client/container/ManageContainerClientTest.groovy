@@ -14,7 +14,7 @@ import de.gesellix.docker.remote.api.ExecConfig
 import de.gesellix.docker.remote.api.ExecInspectResponse
 import de.gesellix.docker.remote.api.ExecStartConfig
 import de.gesellix.docker.remote.api.HealthConfig
-import de.gesellix.docker.remote.api.IdResponse
+import de.gesellix.docker.remote.api.IDResponse
 import de.gesellix.docker.remote.api.client.ContainerApi
 import de.gesellix.docker.remote.api.client.ExecApi
 import de.gesellix.docker.remote.api.client.ImageApi
@@ -196,7 +196,7 @@ class ManageContainerClientTest extends Specification {
     def execApi = Mock(ExecApi)
     client.execApi >> execApi
     def execConfig = Mock(ExecConfig)
-    def idResponse = Mock(IdResponse)
+    def idResponse = Mock(IDResponse)
 
     when:
     def exec = service.createExec("a-container", execConfig)
@@ -238,7 +238,7 @@ class ManageContainerClientTest extends Specification {
     given:
     def execApi = Mock(ExecApi)
     client.execApi >> execApi
-    def idResponse = Mock(IdResponse)
+    def idResponse = Mock(IDResponse)
     idResponse.id >> "exec-id"
     def callback = Mock(StreamCallback)
 
@@ -425,7 +425,7 @@ class ManageContainerClientTest extends Specification {
     given:
     def imageApi = Mock(ImageApi)
     client.imageApi >> imageApi
-    def result = Mock(IdResponse)
+    def result = Mock(IDResponse)
 
     when:
     def responseContent = service.commit("a-container", [
@@ -443,7 +443,7 @@ class ManageContainerClientTest extends Specification {
                              new ContainerConfig(
                                  null, null, null, null, null, null, null, null,
                                  null, null, null, null, new HealthConfig(), null, null,
-                                 null, null, null, null, null, null, null, null, null, null
+                                 null, null, null, null, null, null, null, null, null
                              )) >> result
     responseContent.content == result
   }
@@ -452,7 +452,7 @@ class ManageContainerClientTest extends Specification {
     given:
     def imageApi = Mock(ImageApi)
     client.imageApi >> imageApi
-    def result = Mock(IdResponse)
+    def result = Mock(IDResponse)
 
     when:
     def responseContent = service.commit("a-container",
@@ -473,7 +473,7 @@ class ManageContainerClientTest extends Specification {
                                  null, null, null, null, null, null, null, null,
                                  null, null, null, ["date"], new HealthConfig(),
                                  null, null, null, null, null,
-                                 null, null, null, null, null, null, null
+                                 null, null, null, null, null, null
                              )) >> result
     responseContent.content == result
   }

@@ -7,7 +7,7 @@ import de.gesellix.docker.authentication.CredsStore
 import de.gesellix.docker.client.EngineResponseContent
 import de.gesellix.docker.engine.DockerConfigReader
 import de.gesellix.docker.remote.api.EngineApiClient
-import de.gesellix.docker.remote.api.SystemAuthResponse
+import de.gesellix.docker.remote.api.AuthResponse
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -66,9 +66,9 @@ class ManageAuthenticationClient implements ManageAuthentication {
   }
 
   @Override
-  EngineResponseContent<SystemAuthResponse> auth(de.gesellix.docker.remote.api.AuthConfig authDetails) {
+  EngineResponseContent<AuthResponse> auth(de.gesellix.docker.remote.api.AuthConfig authDetails) {
     log.info("docker login")
-    SystemAuthResponse systemAuth = client.systemApi.systemAuth(authDetails)
+    AuthResponse systemAuth = client.systemApi.systemAuth(authDetails)
     return new EngineResponseContent(systemAuth)
   }
 

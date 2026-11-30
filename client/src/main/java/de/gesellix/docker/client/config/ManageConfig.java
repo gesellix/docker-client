@@ -3,16 +3,16 @@ package de.gesellix.docker.client.config;
 import de.gesellix.docker.client.EngineResponseContent;
 import de.gesellix.docker.remote.api.Config;
 import de.gesellix.docker.remote.api.ConfigSpec;
-import de.gesellix.docker.remote.api.IdResponse;
+import de.gesellix.docker.remote.api.IDResponse;
 
 import java.util.List;
 import java.util.Map;
 
 public interface ManageConfig {
 
-  EngineResponseContent<IdResponse> createConfig(String name, byte[] configData);
+  EngineResponseContent<IDResponse> createConfig(String name, byte[] configData);
 
-  EngineResponseContent<IdResponse> createConfig(String name, byte[] configData, Map<String, String> labels);
+  EngineResponseContent<IDResponse> createConfig(String name, byte[] configData, Map<String, String> labels);
 
   EngineResponseContent<Config> inspectConfig(String configId);
 

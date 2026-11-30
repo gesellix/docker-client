@@ -1,7 +1,8 @@
 package de.gesellix.docker.client.network;
 
 import de.gesellix.docker.client.EngineResponseContent;
-import de.gesellix.docker.remote.api.Network;
+import de.gesellix.docker.remote.api.NetworkInspect;
+import de.gesellix.docker.remote.api.NetworkSummary;
 import de.gesellix.docker.remote.api.NetworkCreateRequest;
 import de.gesellix.docker.remote.api.NetworkCreateResponse;
 import de.gesellix.docker.remote.api.NetworkPruneResponse;
@@ -19,18 +20,18 @@ public interface ManageNetwork {
 
   EngineResponseContent<NetworkCreateResponse> createNetwork(NetworkCreateRequest networkCreateRequest);
 
-  EngineResponseContent<Network> inspectNetwork(String name);
+  EngineResponseContent<NetworkInspect> inspectNetwork(String name);
 
   /**
    * @see #networks(String)
    * @deprecated use {@link #networks(String)}
    */
   @Deprecated
-  EngineResponseContent<List<Network>> networks(Map<String, Object> query);
+  EngineResponseContent<List<NetworkSummary>> networks(Map<String, Object> query);
 
-  EngineResponseContent<List<Network>> networks();
+  EngineResponseContent<List<NetworkSummary>> networks();
 
-  EngineResponseContent<List<Network>> networks(String filters);
+  EngineResponseContent<List<NetworkSummary>> networks(String filters);
 
   /**
    * @see #pruneNetworks(String)

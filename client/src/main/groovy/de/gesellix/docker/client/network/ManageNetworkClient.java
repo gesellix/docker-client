@@ -9,7 +9,8 @@ import org.slf4j.LoggerFactory;
 
 import de.gesellix.docker.client.EngineResponseContent;
 import de.gesellix.docker.remote.api.EngineApiClient;
-import de.gesellix.docker.remote.api.Network;
+import de.gesellix.docker.remote.api.NetworkInspect;
+import de.gesellix.docker.remote.api.NetworkSummary;
 import de.gesellix.docker.remote.api.NetworkConnectRequest;
 import de.gesellix.docker.remote.api.NetworkCreateRequest;
 import de.gesellix.docker.remote.api.NetworkCreateResponse;
@@ -34,7 +35,7 @@ public class ManageNetworkClient implements ManageNetwork {
    */
   @Deprecated
   @Override
-  public EngineResponseContent<List<Network>> networks(Map<String, Object> query) {
+  public EngineResponseContent<List<NetworkSummary>> networks(Map<String, Object> query) {
     log.info("docker network ls");
     Map<String, Object> actualQuery = new HashMap<>();
     if (query != null) {
@@ -46,21 +47,21 @@ public class ManageNetworkClient implements ManageNetwork {
   }
 
   @Override
-  public EngineResponseContent<List<Network>> networks(String filters) {
+  public EngineResponseContent<List<NetworkSummary>> networks(String filters) {
     log.info("docker network ls");
-    List<Network> networks = client.getNetworkApi().networkList(filters);
+    List<NetworkSummary> networks = client.getNetworkApi().networkList(filters);
     return new EngineResponseContent<>(networks);
   }
 
   @Override
-  public EngineResponseContent<List<Network>> networks() {
+  public EngineResponseContent<List<NetworkSummary>> networks() {
     return networks((String) null);
   }
 
   @Override
-  public EngineResponseContent<Network> inspectNetwork(String name) {
+  public EngineResponseContent<NetworkInspect> inspectNetwork(String name) {
     log.info("docker network inspect");
-    Network network = client.getNetworkApi().networkInspect(name, null, null);
+    NetworkInspect network = client.getNetworkApi().networkInspect(name, null, null);
     return new EngineResponseContent<>(network);
   }
 
@@ -68,7 +69,7 @@ public class ManageNetworkClient implements ManageNetwork {
   public EngineResponseContent<NetworkCreateResponse> createNetwork(String name) {
     NetworkCreateRequest request = new NetworkCreateRequest(
         name,
-        true,
+        null,
         null,
         null,
         null,

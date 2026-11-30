@@ -2,7 +2,7 @@ package de.gesellix.docker.client.authentication;
 
 import de.gesellix.docker.authentication.AuthConfig;
 import de.gesellix.docker.client.EngineResponseContent;
-import de.gesellix.docker.remote.api.SystemAuthResponse;
+import de.gesellix.docker.remote.api.AuthResponse;
 
 import java.io.File;
 import java.util.Map;
@@ -25,5 +25,5 @@ public interface ManageAuthentication {
 
   String encodeAuthConfigs(Map<String, AuthConfig> authConfigs);
 
-  EngineResponseContent<SystemAuthResponse> auth(de.gesellix.docker.remote.api.AuthConfig authDetails);
+  EngineResponseContent<AuthResponse> auth(de.gesellix.docker.remote.api.AuthConfig authDetails);
 }

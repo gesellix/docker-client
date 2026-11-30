@@ -1,7 +1,7 @@
 package de.gesellix.docker.client.secret
 
 import de.gesellix.docker.remote.api.EngineApiClient
-import de.gesellix.docker.remote.api.IdResponse
+import de.gesellix.docker.remote.api.IDResponse
 import de.gesellix.docker.remote.api.Secret
 import de.gesellix.docker.remote.api.SecretCreateRequest
 import de.gesellix.docker.remote.api.SecretSpec
@@ -21,7 +21,7 @@ class ManageSecretClientTest extends Specification {
     given:
     def secretApi = Mock(SecretApi)
     client.secretApi >> secretApi
-    def idResponse = Mock(IdResponse)
+    def idResponse = Mock(IDResponse)
 
     def plainData = "secret-content"
     def base64Data = "c2VjcmV0LWNvbnRlbnQ="
