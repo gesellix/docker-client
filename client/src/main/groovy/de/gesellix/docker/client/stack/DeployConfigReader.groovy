@@ -38,7 +38,7 @@ import de.gesellix.docker.remote.api.Mount
 import de.gesellix.docker.remote.api.MountBindOptions
 import de.gesellix.docker.remote.api.MountVolumeOptions
 import de.gesellix.docker.remote.api.MountVolumeOptionsDriverConfig
-import de.gesellix.docker.remote.api.Network
+import de.gesellix.docker.remote.api.NetworkInspect
 import de.gesellix.docker.remote.api.NetworkAttachmentConfig
 import de.gesellix.docker.remote.api.NetworkCreateRequest
 import de.gesellix.docker.remote.api.ResourceObject
@@ -175,6 +175,7 @@ class DeployConfigReader {
               extraHosts,
               null,
               prepareServiceSecrets(namespace, service.secrets),
+              null,
               prepareServiceConfigs(namespace, service.configs),
               null,
               null,
@@ -552,7 +553,9 @@ class DeployConfigReader {
       double nanoMultiplier = Math.pow(10, 9)
       return new TaskSpecResources(
           getTaskSpecResourcesLimits(resources?.limits, nanoMultiplier),
-          getTaskSpecResourcesReservation(resources?.reservations, nanoMultiplier)
+          getTaskSpecResourcesReservation(resources?.reservations, nanoMultiplier),
+          null,
+          null
       )
     }
     return new TaskSpecResources()
@@ -622,6 +625,7 @@ class DeployConfigReader {
           null,
           null,
           null,
+          null,
           null
       )
     }
@@ -634,6 +638,7 @@ class DeployConfigReader {
           volumeSpec.readOnly,
           null,
           getBindOptions(volumeSpec.bind),
+          null,
           null,
           null)
     }
@@ -672,6 +677,7 @@ class DeployConfigReader {
         null,
         null,
         volumeOptions,
+        null,
         null
     )
   }
@@ -749,8 +755,8 @@ class DeployConfigReader {
       if (!network) {
         networkSpec[internalName] = new NetworkCreateRequest(
             namespacedName,
-            true,
             "overlay",
+            null,
             null, null, null,
             null, null, null,
             null, null, null,
@@ -761,7 +767,6 @@ class DeployConfigReader {
       } else {
         networkSpec[internalName] = new NetworkCreateRequest(
             namespacedName,
-            true,
             network.driver ?: "overlay",
             null,
             Boolean.valueOf(network.internal),
@@ -770,6 +775,7 @@ class DeployConfigReader {
             null,
             null,
             getIpam(network),
+            null,
             null,
             network.driverOpts.options,
             getLabels(namespace, network)
@@ -831,7 +837,7 @@ class DeployConfigReader {
       // local-scoped networks, so there's no need to inspect them.
       isUserDefined(name, isWindows)
     }.each { name ->
-      Network network
+      NetworkInspect network
       try {
         network = dockerClient.inspectNetwork(name).content
       }

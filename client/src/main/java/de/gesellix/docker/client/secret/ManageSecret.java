@@ -1,7 +1,7 @@
 package de.gesellix.docker.client.secret;
 
 import de.gesellix.docker.client.EngineResponseContent;
-import de.gesellix.docker.remote.api.IdResponse;
+import de.gesellix.docker.remote.api.IDResponse;
 import de.gesellix.docker.remote.api.Secret;
 import de.gesellix.docker.remote.api.SecretSpec;
 
@@ -10,9 +10,9 @@ import java.util.Map;
 
 public interface ManageSecret {
 
-  EngineResponseContent<IdResponse> createSecret(String name, byte[] secretData);
+  EngineResponseContent<IDResponse> createSecret(String name, byte[] secretData);
 
-  EngineResponseContent<IdResponse> createSecret(String name, byte[] secretData, Map<String, String> labels);
+  EngineResponseContent<IDResponse> createSecret(String name, byte[] secretData, Map<String, String> labels);
 
   EngineResponseContent<Secret> inspectSecret(String secretId);
 

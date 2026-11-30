@@ -2,7 +2,7 @@ package de.gesellix.docker.client.network
 
 import com.squareup.moshi.Moshi
 import de.gesellix.docker.remote.api.EngineApiClient
-import de.gesellix.docker.remote.api.Network
+import de.gesellix.docker.remote.api.NetworkInspect
 import de.gesellix.docker.remote.api.NetworkConnectRequest
 import de.gesellix.docker.remote.api.NetworkCreateRequest
 import de.gesellix.docker.remote.api.NetworkCreateResponse
@@ -57,7 +57,7 @@ class ManageNetworkClientTest extends Specification {
     given:
     def networkApi = Mock(NetworkApi)
     client.networkApi >> networkApi
-    def network = Mock(Network)
+    def network = Mock(NetworkInspect)
 
     when:
     def inspectNetwork = service.inspectNetwork("a-network")
@@ -79,7 +79,7 @@ class ManageNetworkClientTest extends Specification {
     then:
     1 * networkApi.networkCreate(new NetworkCreateRequest(
         "network-name",
-        true,
+        null,
         null, null,
         null, null,
         null, null,
@@ -94,8 +94,8 @@ class ManageNetworkClientTest extends Specification {
     client.networkApi >> networkApi
     def networkCreateRequest = new NetworkCreateRequest(
         "network-name",
-        false,
         "bridge",
+        null,
         null, null, null, null, null, null, null, null, [:], null
     )
     def networkResponse = Mock(NetworkCreateResponse)

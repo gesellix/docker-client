@@ -59,7 +59,7 @@ class DockerStackIntegrationSpec extends Specification {
       taskTemplate = new TaskSpec(null,
                                   new TaskSpecContainerSpec(testImage, null, null, null, null, null, null,
                                                             null, null, null, null, null, null, null, null, null, null, null, null, null,
-                                                            null, null, null, null, null, null, null),
+                                                            null, null, null, null, null, null, null, null),
                                   null, null, null, null, null, null, null, null)
       it
     }]
@@ -89,7 +89,7 @@ class DockerStackIntegrationSpec extends Specification {
       taskTemplate = new TaskSpec(null,
                                   new TaskSpecContainerSpec(testImage, null, null, null, null, null, null,
                                                             null, null, null, null, null, null, null, null, null, null, null, null, null,
-                                                            null, null, null, null, null, null, null),
+                                                            null, null, null, null, null, null, null, null),
                                   null, null, null, null, null, null, null, null)
       it
     }]
@@ -128,7 +128,7 @@ class DockerStackIntegrationSpec extends Specification {
       taskTemplate = new TaskSpec(null,
                                   new TaskSpecContainerSpec(testImage, null, null, null, null, null, null,
                                                             null, null, null, null, null, null, null, null, null, null, null, null, null,
-                                                            null, null, null, null, null, null, null),
+                                                            null, null, null, null, null, null, null, null),
                                   null, null, null, null, null, null, null, null)
       it
     }]
@@ -157,7 +157,7 @@ class DockerStackIntegrationSpec extends Specification {
       taskTemplate = new TaskSpec(null,
                                   new TaskSpecContainerSpec(testImage, null, null, null, null, null, null,
                                                             null, null, null, null, null, null, null, null, null, null, null, null, null,
-                                                            null, null, null, null, null, null, null),
+                                                            null, null, null, null, null, null, null, null),
                                   null, null, null, null, null, null, null, null)
       it
     }]
@@ -186,7 +186,7 @@ class DockerStackIntegrationSpec extends Specification {
       taskTemplate = new TaskSpec(null,
                                   new TaskSpecContainerSpec(testImage, null, null, null, null, null, null,
                                                             null, null, null, null, null, null, null, null, null, null, null, null, null,
-                                                            null, null, null, null, null, null, null),
+                                                            null, null, null, null, null, null, null, null),
                                   null, null, null, null, null, null, null, null)
       it
     }]
@@ -215,7 +215,7 @@ class DockerStackIntegrationSpec extends Specification {
       taskTemplate = new TaskSpec(null,
                                   new TaskSpecContainerSpec(testImage, null, null, null, null, null, null,
                                                             null, null, null, null, null, null, null, null, null, null, null, null, null,
-                                                            null, null, null, null, null, null, null),
+                                                            null, null, null, null, null, null, null, null),
                                   null, null, null, null, null, null, null, null)
       it
     }]

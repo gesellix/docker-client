@@ -13,7 +13,7 @@ import de.gesellix.docker.client.system.ManageSystem
 import de.gesellix.docker.client.tasks.ManageTask
 import de.gesellix.docker.remote.api.Config
 import de.gesellix.docker.remote.api.ConfigSpec
-import de.gesellix.docker.remote.api.Network
+import de.gesellix.docker.remote.api.NetworkSummary
 import de.gesellix.docker.remote.api.NetworkCreateRequest
 import de.gesellix.docker.remote.api.Node
 import de.gesellix.docker.remote.api.NodeState
@@ -132,11 +132,11 @@ class ManageStackClient implements ManageStack {
   }
 
   void createNetworks(String namespace, Map<String, NetworkCreateRequest> networks) {
-    EngineResponseContent<List<Network>> existingNetworks = manageNetwork.networks([
+    EngineResponseContent<List<NetworkSummary>> existingNetworks = manageNetwork.networks([
         filters: [
             label: [("${LabelNamespace}=${namespace}" as String): true]]])
     List<String> existingNetworkNames = []
-    existingNetworks.content.each { Network network ->
+    existingNetworks.content.each { NetworkSummary network ->
       existingNetworkNames << network.name
     }
     networks.each { String name, NetworkCreateRequest network ->
@@ -343,14 +343,14 @@ class ManageStackClient implements ManageStack {
     String namespaceFilter = "${LabelNamespace}=${namespace}"
 
     EngineResponseContent<List<Service>> services = manageService.services([filters: [label: [(namespaceFilter): true]]])
-    EngineResponseContent<List<Network>> networks = manageNetwork.networks([filters: [label: [(namespaceFilter): true]]])
+    EngineResponseContent<List<NetworkSummary>> networks = manageNetwork.networks([filters: [label: [(namespaceFilter): true]]])
     EngineResponseContent<List<Secret>> secrets = manageSecret.secrets([filters: [label: [(namespaceFilter): true]]])
     EngineResponseContent<List<Config>> configs = manageConfig.configs([filters: [label: [(namespaceFilter): true]]])
 
     services.content.each { Service service ->
       manageService.rmService(service.ID)
     }
-    networks.content.each { Network network ->
+    networks.content.each { NetworkSummary network ->
       manageNetwork.rmNetwork(network.id)
     }
     secrets.content.each { Secret secret ->

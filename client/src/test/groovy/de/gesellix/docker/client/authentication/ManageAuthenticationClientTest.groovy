@@ -8,7 +8,7 @@ import de.gesellix.docker.client.DockerClient
 import de.gesellix.docker.engine.DockerConfigReader
 import de.gesellix.docker.engine.DockerEnv
 import de.gesellix.docker.remote.api.EngineApiClient
-import de.gesellix.docker.remote.api.SystemAuthResponse
+import de.gesellix.docker.remote.api.AuthResponse
 import de.gesellix.docker.remote.api.client.SystemApi
 import de.gesellix.testutil.ResourceReader
 import spock.lang.Requires
@@ -175,7 +175,7 @@ class ManageAuthenticationClientTest extends Specification {
     def systemApi = Mock(SystemApi)
     service.client.systemApi >> systemApi
     def authConfig = new de.gesellix.docker.remote.api.AuthConfig()
-    def authResponse = Mock(SystemAuthResponse)
+    def authResponse = Mock(AuthResponse)
 
     when:
     def auth = service.auth(authConfig)

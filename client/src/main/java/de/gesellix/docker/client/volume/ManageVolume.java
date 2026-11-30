@@ -2,7 +2,7 @@ package de.gesellix.docker.client.volume;
 
 import de.gesellix.docker.client.EngineResponseContent;
 import de.gesellix.docker.remote.api.Volume;
-import de.gesellix.docker.remote.api.VolumeCreateOptions;
+import de.gesellix.docker.remote.api.VolumeCreateRequest;
 import de.gesellix.docker.remote.api.VolumeListResponse;
 import de.gesellix.docker.remote.api.VolumePruneResponse;
 
@@ -12,7 +12,7 @@ public interface ManageVolume {
 
   EngineResponseContent<Volume> createVolume();
 
-  EngineResponseContent<Volume> createVolume(VolumeCreateOptions volumeCreateOptions);
+  EngineResponseContent<Volume> createVolume(VolumeCreateRequest volumeCreateOptions);
 
   EngineResponseContent<Volume> inspectVolume(String name);
 

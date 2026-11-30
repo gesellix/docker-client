@@ -4,7 +4,7 @@ import de.gesellix.docker.remote.api.Config
 import de.gesellix.docker.remote.api.ConfigCreateRequest
 import de.gesellix.docker.remote.api.ConfigSpec
 import de.gesellix.docker.remote.api.EngineApiClient
-import de.gesellix.docker.remote.api.IdResponse
+import de.gesellix.docker.remote.api.IDResponse
 import de.gesellix.docker.remote.api.client.ConfigApi
 import spock.lang.Specification
 
@@ -21,7 +21,7 @@ class ManageConfigClientTest extends Specification {
     given:
     def configApi = Mock(ConfigApi)
     client.configApi >> configApi
-    def idResponse = Mock(IdResponse)
+    def idResponse = Mock(IDResponse)
 
     def plainData = "config-content"
     def base64Data = "Y29uZmlnLWNvbnRlbnQ="

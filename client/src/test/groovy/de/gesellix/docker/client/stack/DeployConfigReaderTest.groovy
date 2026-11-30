@@ -35,7 +35,7 @@ import de.gesellix.docker.remote.api.Mount
 import de.gesellix.docker.remote.api.MountBindOptions
 import de.gesellix.docker.remote.api.MountVolumeOptions
 import de.gesellix.docker.remote.api.MountVolumeOptionsDriverConfig
-import de.gesellix.docker.remote.api.Network
+import de.gesellix.docker.remote.api.NetworkInspect
 import de.gesellix.docker.remote.api.NetworkAttachmentConfig
 import de.gesellix.docker.remote.api.NetworkCreateRequest
 import de.gesellix.docker.remote.api.ResourceObject
@@ -208,29 +208,29 @@ class DeployConfigReaderTest extends Specification {
     )
 
     then:
-    1 * reader.dockerClient.inspectNetwork("special") >> new EngineResponseContent<Network>(new Network().tap { scope = "swarm" })
+    1 * reader.dockerClient.inspectNetwork("special") >> new EngineResponseContent<NetworkInspect>(new NetworkInspect().tap { scope = "swarm" })
 
     externals == ["special"]
     networks.keySet().sort() == ["default", "normal", "attachablenet", "namednet"].sort()
     networks["default"] == new NetworkCreateRequest(
-        "name-space_default", true,
-        "overlay",
+        "name-space_default", "overlay",
+        null,
         null, null, null, null, null, null, null, null, null,
         [(ManageStackClient.LabelNamespace): "name-space"])
     networks["attachablenet"] == new NetworkCreateRequest(
-        "name-space_attachablenet", true, "overlay", null, false, true,
+        "name-space_attachablenet", "overlay", null, false, true, null,
         null, null, null, null, null, [:],
         [(ManageStackClient.LabelNamespace): "name-space"])
     networks["namednet"] == new NetworkCreateRequest(
-        "named-network", true, "overlay", null, false, false,
+        "named-network", "overlay", null, false, false, null,
         null, null, null, null, null, [:],
         [(ManageStackClient.LabelNamespace): "name-space"])
     networks["normal"] == new NetworkCreateRequest(
-        "name-space_normal", true, "overlay",
-        null, false, false, null, null, null,
-        new IPAM("driver",
+        "name-space_normal", "overlay", null,
+        false, false, null, null, null, new IPAM("driver",
             [new IPAMConfig().tap { subnet = '10.0.0.0' }],
             null),
+        null,
         null, [opt: "value"],
         [
             (ManageStackClient.LabelNamespace): "name-space",
@@ -334,7 +334,7 @@ class DeployConfigReaderTest extends Specification {
         new ServiceVolume(TypeVolume.typeName, "", "/foo/bar", false, "", null, null),
         [:])
     then:
-    mounts == new Mount("/foo/bar", null, Mount.Type.Volume, null, null, null, null, null)
+    mounts == new Mount("/foo/bar", null, Mount.Type.Volume, null, null, null, null, null, null)
   }
 
   // TODO move to docker-compose-v3 project
@@ -384,8 +384,10 @@ class DeployConfigReaderTest extends Specification {
                 [
                     "opt": "value"
                 ]
-            )
+            ),
+            null
         ),
+        null,
         null
     )
   }
@@ -412,8 +414,10 @@ class DeployConfigReaderTest extends Specification {
         new MountVolumeOptions(
             false,
             null,
+            null,
             null
         ),
+        null,
         null
     )
   }
@@ -440,8 +444,10 @@ class DeployConfigReaderTest extends Specification {
         new MountVolumeOptions(
             true,
             null,
+            null,
             null
         ),
+        null,
         null
     )
   }
@@ -464,6 +470,7 @@ class DeployConfigReaderTest extends Specification {
             MountBindOptions.Propagation.Shared,
             null, null, null, null
         ),
+        null,
         null,
         null
     )
@@ -495,7 +502,9 @@ class DeployConfigReaderTest extends Specification {
     then:
     result == new TaskSpecResources(
         new Limit(3000000, 300000000, null),
-        new ResourceObject(2000000, 200000000, null)
+        new ResourceObject(2000000, 200000000, null),
+        null,
+        null
     )
   }
 
@@ -509,7 +518,9 @@ class DeployConfigReaderTest extends Specification {
     then:
     result == new TaskSpecResources(
         new Limit(null, 300000000, null),
-        new ResourceObject(null, 200000000, null)
+        new ResourceObject(null, 200000000, null),
+        null,
+        null
     )
   }
 

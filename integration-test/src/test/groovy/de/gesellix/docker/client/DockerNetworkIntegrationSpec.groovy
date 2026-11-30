@@ -60,9 +60,9 @@ class DockerNetworkIntegrationSpec extends Specification {
 
     when:
     dockerClient.createNetwork(new NetworkCreateRequest(
-        "test-net", true, "overlay",
-        null, null, null, null, null, null,
-        new IPAM("default", null, null),
+        "test-net", "overlay", null,
+        null, null, null, null, null, new IPAM("default", null, null),
+        null,
         null, null, null))
 
     then:

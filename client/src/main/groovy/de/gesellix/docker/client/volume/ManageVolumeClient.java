@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 import de.gesellix.docker.client.EngineResponseContent;
 import de.gesellix.docker.remote.api.EngineApiClient;
 import de.gesellix.docker.remote.api.Volume;
-import de.gesellix.docker.remote.api.VolumeCreateOptions;
+import de.gesellix.docker.remote.api.VolumeCreateRequest;
 import de.gesellix.docker.remote.api.VolumeListResponse;
 import de.gesellix.docker.remote.api.VolumePruneResponse;
 import de.gesellix.util.QueryParameterEncoder;
@@ -62,7 +62,7 @@ public class ManageVolumeClient implements ManageVolume {
   }
 
   @Override
-  public EngineResponseContent<Volume> createVolume(VolumeCreateOptions volumeConfig) {
+  public EngineResponseContent<Volume> createVolume(VolumeCreateRequest volumeConfig) {
     log.info("docker volume create");
     Volume volume = client.getVolumeApi().volumeCreate(volumeConfig);
     return new EngineResponseContent<>(volume);
@@ -70,7 +70,7 @@ public class ManageVolumeClient implements ManageVolume {
 
   @Override
   public EngineResponseContent<Volume> createVolume() {
-    return createVolume(new VolumeCreateOptions());
+    return createVolume(new VolumeCreateRequest());
   }
 
   @Override

@@ -12,8 +12,8 @@ import de.gesellix.docker.client.stack.types.StackSecret
 import de.gesellix.docker.client.system.ManageSystem
 import de.gesellix.docker.client.tasks.ManageTask
 import de.gesellix.docker.remote.api.Config
-import de.gesellix.docker.remote.api.IdResponse
-import de.gesellix.docker.remote.api.Network
+import de.gesellix.docker.remote.api.IDResponse
+import de.gesellix.docker.remote.api.NetworkSummary
 import de.gesellix.docker.remote.api.NetworkCreateRequest
 import de.gesellix.docker.remote.api.Secret
 import de.gesellix.docker.remote.api.Service
@@ -145,7 +145,7 @@ class ManageStackClientTest extends Specification {
     String namespaceFilter = "${LabelNamespace}=${namespace}"
     def service1 = Mock(Service)
     service1.ID >> "service1-id"
-    def network1 = Mock(Network)
+    def network1 = Mock(NetworkSummary)
     network1.id >> "network1-id"
     def secret1 = Mock(Secret)
     secret1.ID >> "secret1-id"
@@ -158,7 +158,7 @@ class ManageStackClientTest extends Specification {
     then:
     1 * manageService.services([filters: [label: [(namespaceFilter): true]]]) >> new EngineResponseContent<List<Service>>([service1])
     then:
-    1 * manageNetwork.networks([filters: [label: [(namespaceFilter): true]]]) >> new EngineResponseContent<List<Network>>([network1])
+    1 * manageNetwork.networks([filters: [label: [(namespaceFilter): true]]]) >> new EngineResponseContent<List<NetworkSummary>>([network1])
     then:
     1 * manageSecret.secrets([filters: [label: [(namespaceFilter): true]]]) >> new EngineResponseContent<List<Secret>>([secret1])
     then:
@@ -205,7 +205,7 @@ class ManageStackClientTest extends Specification {
     config.services["service1"] = serviceSpec
     config.networks["network1"] = new NetworkCreateRequest(
         "the-stack_network1",
-        null, null, null, false, false,
+        null, null, false, false, null,
         null, null, null,
         null, null, null, [foo: 'bar']
     )
@@ -244,13 +244,13 @@ class ManageStackClientTest extends Specification {
     and:
     1 * manageSecret.secrets([filters: [name: ["secret-name-1"]]]) >> new EngineResponseContent([])
     1 * manageSecret.createSecret("secret-name-1", 'secret'.bytes, [(LabelNamespace): namespace]) >> new EngineResponseContent(
-        new IdResponse("secret-id")
+        new IDResponse("secret-id")
     )
 
     and:
     1 * manageConfig.configs([filters: [name: ["config-name-1"]]]) >> new EngineResponseContent([])
     1 * manageConfig.createConfig("config-name-1", 'config'.bytes, [(LabelNamespace): namespace]) >> new EngineResponseContent(
-        new IdResponse("config-id")
+        new IDResponse("config-id")
     )
 
     and:

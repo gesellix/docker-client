@@ -193,7 +193,7 @@ class DockerImageIntegrationSpec extends Specification {
 
     then:
     notThrown(Exception)
-    infos.last().error.matches(".*(docker.io/)?missing/image.*")
+    infos.last().errorDetail.message.matches(".*(docker.io/)?missing/image.*")
   }
 
   def "build image with custom Dockerfile"() {

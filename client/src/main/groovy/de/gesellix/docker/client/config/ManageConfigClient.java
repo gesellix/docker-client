@@ -13,7 +13,7 @@ import de.gesellix.docker.remote.api.Config;
 import de.gesellix.docker.remote.api.ConfigCreateRequest;
 import de.gesellix.docker.remote.api.ConfigSpec;
 import de.gesellix.docker.remote.api.EngineApiClient;
-import de.gesellix.docker.remote.api.IdResponse;
+import de.gesellix.docker.remote.api.IDResponse;
 import de.gesellix.util.QueryParameterEncoder;
 
 public class ManageConfigClient implements ManageConfig {
@@ -26,16 +26,16 @@ public class ManageConfigClient implements ManageConfig {
   }
 
   @Override
-  public EngineResponseContent<IdResponse> createConfig(String name, byte[] configData, Map<String, String> labels) {
+  public EngineResponseContent<IDResponse> createConfig(String name, byte[] configData, Map<String, String> labels) {
     log.info("docker config create");
     String configDataBase64 = Base64.getEncoder().encodeToString(configData);
     ConfigCreateRequest configConfig = new ConfigCreateRequest(name, labels, configDataBase64, null);
-    IdResponse response = client.getConfigApi().configCreate(configConfig);
+    IDResponse response = client.getConfigApi().configCreate(configConfig);
     return new EngineResponseContent<>(response);
   }
 
   @Override
-  public EngineResponseContent<IdResponse> createConfig(String name, byte[] configData) {
+  public EngineResponseContent<IDResponse> createConfig(String name, byte[] configData) {
     return createConfig(name, configData, new HashMap<>());
   }
 

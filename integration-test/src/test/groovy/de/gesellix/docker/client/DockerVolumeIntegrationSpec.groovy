@@ -1,7 +1,7 @@
 package de.gesellix.docker.client
 
 import de.gesellix.docker.remote.api.Volume
-import de.gesellix.docker.remote.api.VolumeCreateOptions
+import de.gesellix.docker.remote.api.VolumeCreateRequest
 import groovy.util.logging.Slf4j
 import spock.lang.Requires
 import spock.lang.Specification
@@ -31,7 +31,7 @@ class DockerVolumeIntegrationSpec extends Specification {
 
   def "create volume"() {
     given:
-    def volumeConfig = new VolumeCreateOptions()
+    def volumeConfig = new VolumeCreateRequest()
     volumeConfig.setName("my-volume")
     volumeConfig.setDriver("local")
     volumeConfig.setDriverOpts([:])
