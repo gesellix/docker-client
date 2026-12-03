@@ -15,8 +15,11 @@ import spock.lang.Specification
 import java.util.concurrent.CountDownLatch
 
 import static java.util.concurrent.TimeUnit.SECONDS
-import static org.spockframework.util.Assert.fail
 
+/**
+ * Talks HTTP to a test server (npipe.exe, see https://github.com/gesellix/go-npipe) listening on a named pipe.
+ * The server isn't a Docker engine: it echoes requests as plain text, prefixed with "[echo]".
+ */
 @Slf4j
 @Requires({ SystemUtils.IS_OS_WINDOWS && LocalDocker.available() })
 class HttpOverNamedPipeIntegrationTest extends Specification {
@@ -24,50 +27,42 @@ class HttpOverNamedPipeIntegrationTest extends Specification {
   def "http over named pipe"() {
     given:
     DockerClient docker = new DockerClientImpl()
-    def npipeExe = new NpipeExecutable().createNpipeExe(docker)
+    File npipeExe = new NpipeExecutable().createNpipeExe(docker)
 
-    def pipePath = "//./pipe/echo_pipe"
-
-    def npipeLatch = new CountDownLatch(1)
-    def process = runNpipe(npipeExe, pipePath, npipeLatch)
-    npipeLatch.await(5, SECONDS)
+    // unique, so that a leftover server from an aborted run can't answer instead of ours
+    String pipePath = "//./pipe/echo_pipe_${UUID.randomUUID()}"
+    Process process = startNpipe(npipeExe, pipePath)
 
     EngineApiClient httpClient = new EngineApiClientImpl(new DockerClientConfig("npipe://${pipePath}"))
 
     when:
-    def response = httpClient.containerApi.containerInspect("foo", null)
+    // a plain text endpoint, the echo server doesn't return the JSON a typed endpoint would expect
+    String response = httpClient.systemApi.systemPing()
 
     then:
-    response.status.code == 200
-    response.content == "[echo] hello world"
+    response.startsWith("[echo]")
 
     cleanup:
-    actSilently { httpClient?.post([path: "/exit"]) }
-    actSilently { process.waitFor(5, SECONDS) }
-    actSilently { docker.rm("npipe") }
+    // npipe.exe is started directly (not via `cmd /c`), so that destroying the process stops the server itself
+    process?.destroyForcibly()
+    process?.waitFor(5, SECONDS)
   }
 
-  def actSilently(Closure action) {
-    try {
-      action()
-    }
-    catch (Exception ignored) {
-    }
-  }
-
-  def runNpipe(File npipeExe, String pipePath, CountDownLatch npipeLatch) {
-    def logProcessStartup = { String line ->
+  Process startNpipe(File npipeExe, String pipePath) {
+    CountDownLatch listening = new CountDownLatch(1)
+    def logProcessOutput = { String line ->
       log.info(line)
       if (line.contains(pipePath)) {
-        npipeLatch.countDown()
+        listening.countDown()
       }
     }
 
-    def process = "cmd /c \"${npipeExe.absolutePath} ${pipePath}\"".execute()
-    Thread.start { process.in.eachLine logProcessStartup }
-    Thread.start { process.err.eachLine logProcessStartup }
-    if (!process.alive) {
-      fail("couldn't create a named pipe [${process.exitValue()}]")
+    Process process = [npipeExe.absolutePath, pipePath].execute()
+    Thread.start { process.in.eachLine logProcessOutput }
+    Thread.start { process.err.eachLine logProcessOutput }
+    if (!listening.await(10, SECONDS)) {
+      process.destroyForcibly()
+      throw new IllegalStateException("npipe.exe didn't start listening on ${pipePath} (alive: ${process.alive})")
     }
     return process
   }
