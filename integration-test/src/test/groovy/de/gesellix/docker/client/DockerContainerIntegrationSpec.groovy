@@ -166,6 +166,9 @@ class DockerContainerIntegrationSpec extends Specification {
       c.entrypoint = isNativeWindows
           ? ["cmd.exe"]
           : ["/bin/sh"]
+      // The image's default ContainerUser may not write to C:\ with process isolation (e.g. Windows Server CI runners),
+      // while it can with Hyper-V isolation (e.g. Docker Desktop).
+      c.user = isNativeWindows ? "ContainerAdministrator" : null
     }
     String containerId = dockerClient.run(containerConfig).content.id
     Thread.sleep(1000)
@@ -650,6 +653,10 @@ class DockerContainerIntegrationSpec extends Specification {
         null,
         null,
         null)
+    if (isNativeWindows) {
+      // see the "diff" test: ContainerUser may not write to C:\ with process isolation
+      execCreateConfig.user = "ContainerAdministrator"
+    }
     def execCreateResult = dockerClient.createExec(containerId, execCreateConfig).content
     String execId = execCreateResult.id
 
