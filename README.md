@@ -141,6 +141,19 @@ The developer api is quite rough, but that's where you can certainly help: I'll 
 
 <a href='https://ko-fi.com/A0443PQL' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://az743702.vo.msecnd.net/cdn/kofi4.png?v=0' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 
+## Running the Windows integration tests
+
+Some integration tests behave differently depending on whether Docker Desktop is running Linux containers (LCOW)
+ or Windows containers (WCOW), e.g. anything exercising named pipes (`npipe://`) or attach/exec interactively.
+ On Windows, you can switch Docker Desktop's container mode from the command line instead of using the tray icon:
+
+    & "C:\Program Files\Docker\Docker\DockerCli.exe" -SwitchDaemon
+
+Run it again to switch back. `docker version` (check the `Server.Os`/`OSType` fields) or `docker info` tells you
+ which mode is currently active.
+
+    docker version --format '{{.Server.Os}}/{{.Server.Arch}}' 2>&1; echo ---; docker info --format '{{.OSType}}' 2>&1
+
 ## Publishing/Release Workflow
 
 See RELEASE.md

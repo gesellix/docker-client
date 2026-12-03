@@ -29,7 +29,6 @@ import okio.Source
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import spock.lang.Ignore
-import spock.lang.IgnoreIf
 import spock.lang.Requires
 import spock.lang.Specification
 
@@ -624,8 +623,6 @@ class DockerContainerIntegrationSpec extends Specification {
     dockerClient.rm(name)
   }
 
-  // TODO Currently not supported, partially broken/unreliable
-  @IgnoreIf({ Boolean.parseBoolean(System.getenv("CI")) })
   def "exec (interactive)"() {
     given:
     String name = "attach-exec"
@@ -676,7 +673,7 @@ class DockerContainerIntegrationSpec extends Specification {
         new Thread(() -> {
           BufferedSink buffer = Okio.buffer(sink)
           try {
-            buffer.writeUtf8("$input\n")
+            buffer.writeUtf8(isNativeWindows ? "$input\r" : "$input\n")
             buffer.flush()
             System.out.println("... data sent")
           } catch (IOException e) {
@@ -1000,7 +997,6 @@ class DockerContainerIntegrationSpec extends Specification {
     dockerClient.rm(containerId)
   }
 
-  @Ignore("temporarily disabled")
   def "attach (interactive)"() {
     given:
     dockerClient.pull(null, null, CONSTANTS.imageRepo, CONSTANTS.imageTag)
@@ -1033,7 +1029,7 @@ class DockerContainerIntegrationSpec extends Specification {
         log.info("[attach (interactive)] attachInput")
         Sink bufferedSink = Okio.buffer(sink)
         try {
-          bufferedSink.write(content.bytes).write("\n".bytes)
+          bufferedSink.write(content.bytes).write((LocalDocker.isNativeWindows() ? "\r" : "\n").bytes)
           bufferedSink.flush()
           Thread.sleep(100)
         } finally {
@@ -1064,9 +1060,21 @@ class DockerContainerIntegrationSpec extends Specification {
         streamCallback, Duration.ofSeconds(10))
 
     then:
-    frames.any { f ->
-      f.streamType == Frame.StreamType.RAW
-          && f.payloadAsString == expectedOutput
+    if (LocalDocker.isNativeWindows()) {
+      // Windows' pseudo console (ConPTY) wraps the echoed input and output in terminal control sequences
+      // (clear screen, window title, cursor visibility), possibly spread across several frames.
+      String rawOutput = frames.findAll { it.streamType == Frame.StreamType.RAW }
+          .collect { it.payloadAsString }
+          .join("")
+          .replaceAll(/\u001B\[[0-9;?]*[A-Za-z]/, "")
+          .replaceAll(/\u001B\][^\u0007\u001B]*(\u0007|\u001B\\)?/, "")
+      assert rawOutput.contains("#$content#")
+    }
+    else {
+      assert frames.any { f ->
+        f.streamType == Frame.StreamType.RAW
+            && f.payloadAsString == expectedOutput
+      }
     }
 
     cleanup:
