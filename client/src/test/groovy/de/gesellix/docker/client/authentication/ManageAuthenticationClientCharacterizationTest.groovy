@@ -143,4 +143,47 @@ class ManageAuthenticationClientCharacterizationTest extends Specification {
     new String(Base64.decoder.decode(service.encodeAuthConfigs(["a": new AuthConfig(username: "u")]))) == '{"a":{"username":"u"}}'
     new String(Base64.decoder.decode(service.encodeAuthConfigs([:]))) == '{}'
   }
+
+  def "getAllAuthConfigs returns an empty map for a missing or empty docker config"() {
+    given:
+    DockerConfigReader dockerConfigReader = Mock(DockerConfigReader)
+    def client = new ManageAuthenticationClient(Mock(EngineApiClient), authConfigReader, dockerConfigReader)
+
+    when:
+    def none = client.getAllAuthConfigs()
+    def empty = client.getAllAuthConfigs(new File("config.json"))
+
+    then:
+    1 * dockerConfigReader.readDockerConfigFile(null) >> null
+    1 * dockerConfigReader.readDockerConfigFile(new File("config.json")) >> [:]
+    0 * authConfigReader.getCredentialsStore(_)
+    none == [:]
+    empty == [:]
+  }
+
+  def "getAllAuthConfigs delegates to the credentials store of the docker config"() {
+    given:
+    DockerConfigReader dockerConfigReader = Mock(DockerConfigReader)
+    def client = new ManageAuthenticationClient(Mock(EngineApiClient), authConfigReader, dockerConfigReader)
+    def parsed = [auths: ["quay.io": [auth: "x"]]]
+    def credsStore = Mock(de.gesellix.docker.authentication.CredsStore)
+    def authConfigs = ["quay.io": new AuthConfig(username: "u")]
+
+    when:
+    def result = client.getAllAuthConfigs()
+
+    then:
+    1 * dockerConfigReader.readDockerConfigFile(null) >> parsed
+    1 * authConfigReader.getCredentialsStore(parsed) >> credsStore
+    1 * credsStore.getAuthConfigs() >> authConfigs
+    result == authConfigs
+  }
+
+  def "validateIndexName fails for null (current behaviour)"() {
+    when:
+    service.validateIndexName(null)
+
+    then:
+    thrown(NullPointerException)
+  }
 }
