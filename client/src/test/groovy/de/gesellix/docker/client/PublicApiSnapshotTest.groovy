@@ -14,14 +14,9 @@ import java.lang.reflect.Modifier
  *
  * Groovy runtime plumbing (GroovyObject, MetaClass, ...) is ignored.
  *
- * The compiled API depends on the Groovy major version (e.g. Groovy 4 resolves some
- * simple class names differently), so there is one snapshot per Groovy major version:
- * public-api.snapshot.txt (Groovy 3, module :client) and
- * public-api.snapshot-groovy4.txt (Groovy 4, module :client-groovy4).
- *
  * When the API changes intentionally, copy
- * &lt;module&gt;/build/api-snapshot/public-api.actual.txt
- * over the matching snapshot in client/src/test/resources/api/
+ * client/build/api-snapshot/public-api.actual.txt
+ * over client/src/test/resources/api/public-api.snapshot.txt
  * and mention the change in the release notes.
  */
 class PublicApiSnapshotTest extends Specification {
@@ -65,8 +60,7 @@ class PublicApiSnapshotTest extends Specification {
   }
 
   static String snapshotName() {
-    String groovyMajor = GroovySystem.version.tokenize('.').first()
-    return groovyMajor == "3" ? "/api/public-api.snapshot.txt" : "/api/public-api.snapshot-groovy${groovyMajor}.txt"
+    return "/api/public-api.snapshot.txt"
   }
 
   static String describe(Class<?> c) {
