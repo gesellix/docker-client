@@ -1,5 +1,5 @@
 [![Build Status](https://img.shields.io/github/actions/workflow/status/gesellix/docker-client/cd.yml?branch=main&style=for-the-badge)](https://github.com/gesellix/docker-client/actions)
-[![Maven Central](https://img.shields.io/maven-central/v/de.gesellix/docker-client.svg?style=for-the-badge&maxAge=86400)](https://search.maven.org/search?q=g:de.gesellix%20AND%20a:docker-client)
+[![Latest release](https://img.shields.io/github/v/release/gesellix/docker-client?label=release&style=for-the-badge)](https://central.sonatype.com/artifact/de.gesellix/docker-client)
 [![API Coverage](https://img.shields.io/static/v1?label=API%20Coverage%20(v1.52)&message=89%2F107%20endpoints&color=blue&style=for-the-badge)](https://github.com/gesellix/docker-client/blob/main/supported-api.md)
 
 # Docker Client
