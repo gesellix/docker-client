@@ -50,6 +50,9 @@ Then, you need to add the dependency, but please ensure to use the [latest versi
       implementation("de.gesellix:docker-client:2.0.202612051242")
     }
 
+Please use a fixed version: dynamic versions like `latest.release` or `+` resolve to an old version, because Maven and
+ Gradle sort the date based versions used until March 2026 (e.g. `2026-03-11T08-30-00`) higher than the current ones.
+
 For Maven:
 
     <dependency>
