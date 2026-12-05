@@ -26,6 +26,8 @@ class DeployConfigReaderGoldenTest extends Specification {
     given:
     File composeFile = new ResourceReader().getClasspathResourceAsFile('/stack-fixture/docker-stack.yml', DeployConfigReaderGoldenTest)
     String workingDir = composeFile.parent
+    // forward slashes: compose interpolation drops backslashes of Windows paths
+    String fixtureDir = workingDir.replace('\\', '/')
     DockerClient dockerClient = Mock(DockerClient)
     dockerClient.version() >> new EngineResponseContent<SystemVersion>(new SystemVersion())
     dockerClient.inspectNetwork("an-ext-network") >> new EngineResponseContent<NetworkInspect>(new NetworkInspect().tap { scope = "swarm" })
@@ -33,7 +35,7 @@ class DeployConfigReaderGoldenTest extends Specification {
     Map<String, String> environment = [
         IMAGE_VERSION: "1.2.3",
         SOME_VAR     : "some-value",
-        FIXTURE_DIR  : workingDir,
+        FIXTURE_DIR  : fixtureDir,
     ]
 
     when:
@@ -58,7 +60,7 @@ class DeployConfigReaderGoldenTest extends Specification {
     dockerClient.inspectNetwork("an-ext-network") >> new EngineResponseContent<NetworkInspect>(new NetworkInspect().tap { scope = "local" })
 
     when:
-    new DeployConfigReader(dockerClient).loadCompose("ns", composeFile.newInputStream(), composeFile.parent, [IMAGE_VERSION: "1", SOME_VAR: "x", FIXTURE_DIR: composeFile.parent])
+    new DeployConfigReader(dockerClient).loadCompose("ns", composeFile.newInputStream(), composeFile.parent, [IMAGE_VERSION: "1", SOME_VAR: "x", FIXTURE_DIR: composeFile.parent.replace('\\', '/')])
 
     then:
     def e = thrown(IllegalStateException)
