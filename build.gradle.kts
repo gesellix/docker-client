@@ -13,8 +13,6 @@ val dependencyVersions = listOf(
   "org.apache.commons:commons-compress:1.28.0",
   "org.apache.commons:commons-lang3:3.22.0",
   "org.bouncycastle:bcpkix-jdk18on:1.87",
-  "org.codehaus.groovy:groovy:3.0.25",
-  "org.codehaus.groovy:groovy-json:3.0.25",
   "org.apache.groovy:groovy:4.0.33",
   "org.apache.groovy:groovy-json:4.0.33",
   "org.jetbrains:annotations:26.1.0",

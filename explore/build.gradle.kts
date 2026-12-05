@@ -40,14 +40,6 @@ dependencies {
         }
       }
     }
-    listOf(libs.bundles.groovy3).forEach {
-      implementation(it) {
-        version {
-          strictly(libs.versions.groovy3Versionrange.get())
-          prefer(libs.versions.groovy3.get())
-        }
-      }
-    }
     listOf(libs.bundles.groovy4).forEach {
       implementation(it) {
         version {

@@ -89,8 +89,8 @@ dependencies {
 
   testImplementation("org.junit.platform:junit-platform-launcher:6.1.3")
   // Groovy is only needed for the Spock tests, the library itself is plain Java.
-  testImplementation(libs.groovy3)
-  testImplementation("org.spockframework:spock-core:2.5-groovy-3.0")
+  testImplementation(libs.groovy4)
+  testImplementation("org.spockframework:spock-core:2.5-groovy-4.0")
   testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")
   testRuntimeOnly("org.objenesis:objenesis:3.6")
   testImplementation("org.mockito:mockito-core:5.25.0")
