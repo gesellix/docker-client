@@ -40,17 +40,9 @@ dependencies {
         }
       }
     }
-    listOf(libs.bundles.groovy4).forEach {
-      implementation(it) {
-        version {
-          strictly(libs.versions.groovy4Versionrange.get())
-          prefer(libs.versions.groovy4.get())
-        }
-      }
-    }
   }
   implementation(project(":client"))
-  implementation(libs.groovy4)
+  implementation(libs.groovy)
   testImplementation("org.apache.commons:commons-compress:1.28.0")
   implementation(libs.remoteApi)
   implementation("de.gesellix:docker-filesocket:2.0.202612032315")
@@ -58,7 +50,7 @@ dependencies {
   implementation(libs.slf4j)
   runtimeOnly("ch.qos.logback:logback-classic:${libs.versions.logbackVersionrange.get()}!!${libs.versions.logback.get()}")
 
-  testImplementation("org.spockframework:spock-core:2.5-groovy-6.0")
+  testImplementation(libs.spock)
   testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
   testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")
   testRuntimeOnly("ch.qos.logback:logback-classic:${libs.versions.logbackVersionrange.get()}!!${libs.versions.logback.get()}")
