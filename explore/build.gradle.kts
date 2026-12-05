@@ -57,7 +57,7 @@ dependencies {
       }
     }
   }
-  implementation(project(":client-groovy4"))
+  implementation(project(":client"))
   implementation(libs.groovy4)
   testImplementation("org.apache.commons:commons-compress:1.28.0")
   implementation(libs.remoteApi)
