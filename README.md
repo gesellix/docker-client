@@ -1,6 +1,6 @@
 [![Build Status](https://img.shields.io/github/actions/workflow/status/gesellix/docker-client/cd.yml?branch=main&style=for-the-badge)](https://github.com/gesellix/docker-client/actions)
 [![Maven Central](https://img.shields.io/maven-central/v/de.gesellix/docker-client.svg?style=for-the-badge&maxAge=86400)](https://search.maven.org/search?q=g:de.gesellix%20AND%20a:docker-client)
-[![API Coverage](https://img.shields.io/static/v1?label=API%20Coverage%20(v1.31)&message=104%2F122%20endpoints&color=blue&style=for-the-badge)](https://github.com/gesellix/docker-client/blob/main/supported-api.md)
+[![API Coverage](https://img.shields.io/static/v1?label=API%20Coverage%20(v1.52)&message=89%2F107%20endpoints&color=blue&style=for-the-badge)](https://github.com/gesellix/docker-client/blob/main/supported-api.md)
 
 # Docker Client
 
@@ -17,11 +17,11 @@ See the [supported-api.md](https://github.com/gesellix/docker-client/blob/main/s
  for details about the current api coverage.
 
 All platforms are natively supported, which includes:
-- [Linux](https://docs.docker.com/engine/installation/linux/),
-- [Docker for Mac](https://docs.docker.com/docker-for-mac/),
-- [Docker for Windows](https://docs.docker.com/docker-for-windows/),
-- [Docker Machine](https://docs.docker.com/machine/overview/),
-- and the legacy [Docker Toolbox](https://docs.docker.com/toolbox/overview/).
+- [Docker Engine](https://docs.docker.com/engine/install/) on Linux,
+- [Docker Desktop](https://docs.docker.com/desktop/) on macOS, Windows and Linux,
+- and remote engines via TCP (with TLS), or via Docker contexts.
+
+Docker Machine and Docker Toolbox are discontinued and no longer tested.
 
 Consider the client as a thin wrapper to perform HTTP requests, minimizing the need to manually configure
  TLS or auth encoding in your code. Most commonly known environment variables will work as expected,
@@ -68,8 +68,9 @@ The client finds the Docker engine like the Docker CLI does: via `DOCKER_HOST`, 
 
 You can override existing `DOCKER_*` environment variables with Java system properties like this:
 
-    System.setProperty("docker.host", "tcp://192.168.99.100:2376");
-    System.setProperty("docker.cert.path", System.getProperty("user.home") + "/.docker/machine/machines/default");
+    System.setProperty("docker.host", "tcp://docker.example.com:2376");
+    System.setProperty("docker.tls.verify", "1");
+    System.setProperty("docker.cert.path", "/path/to/certs");
 
 Responses are wrapped in an `EngineResponseContent`, with the typed response body available via `getContent()`.
  Streaming endpoints, like following the logs or events, call a `StreamCallback` for every element, see example 3 below.
@@ -184,7 +185,7 @@ See RELEASE.md
 
 MIT License
 
-Copyright 2015-2021 [Tobias Gesellchen](https://www.gesellix.net/) ([@gesellix](https://twitter.com/gesellix))
+Copyright (c) 2014-2026 [Tobias Gesellchen](https://www.gesellix.net/) ([@gesellix](https://twitter.com/gesellix))
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
