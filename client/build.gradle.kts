@@ -53,7 +53,7 @@ dependencies {
         }
       }
     }
-    listOf(libs.bundles.groovy3).forEach {
+    listOf(libs.groovy3).forEach {
       implementation(it) {
         version {
           strictly(libs.versions.groovy3Versionrange.get())
@@ -79,7 +79,6 @@ dependencies {
   api("de.gesellix:docker-compose:2.0.202611291831")
 
   implementation(libs.groovy3)
-  implementation(libs.groovy3json)
 
   api(libs.moshi)
   implementation(libs.re2j)
