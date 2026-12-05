@@ -58,7 +58,7 @@ dependencies {
       }
     }
   }
-  implementation(project(":client-groovy4"))
+  implementation(project(":client"))
   testImplementation("org.apache.groovy:groovy-json:[4,5)")
   testImplementation("com.kohlschutter.junixsocket:junixsocket-core:[2.4,)")
   testImplementation("com.kohlschutter.junixsocket:junixsocket-common:[2.4,)")
