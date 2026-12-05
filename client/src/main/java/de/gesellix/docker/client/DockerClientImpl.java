@@ -115,6 +115,10 @@ import static java.net.Proxy.NO_PROXY;
 
 public class DockerClientImpl implements DockerClient {
 
+  static {
+    DeprecatedArtifactVariant.warnOnce();
+  }
+
   private final Logger log = LoggerFactory.getLogger(DockerClientImpl.class);
 
   private RepositoryTagParser repositoryTagParser;

@@ -1,8 +1,16 @@
-import java.text.SimpleDateFormat
-import java.util.*
+// Deprecated variant: publishes the library as de.gesellix:docker-client:<version>-groovy-4.
+//
+// The library doesn't depend on Groovy anymore, so the -groovy-4 versions are obsolete.
+// They are still published for a while, so that consumers pinned to the suffix get updates and see why
+// they should switch. The variant contains the same classes as :client, plus a marker resource that makes
+// the library log a deprecation warning (see de.gesellix.docker.client.DeprecatedArtifactVariant).
+// Its POM relocates Maven users to the plain version, Maven logs that as a warning at build time.
+//
+// The variant can't depend on :client's artifact: both are the same module (de.gesellix:docker-client),
+// so Gradle and Maven would drop such a dependency. That's why the sources are compiled here, too,
+// with the same dependencies as :client.
 
 plugins {
-  id("groovy")
   id("java-library")
   id("maven-publish")
   id("signing")
@@ -11,99 +19,21 @@ plugins {
   id("io.freefair.maven-central.validate-poms")
 }
 
-dependencies {
-  constraints {
-    implementation("de.gesellix:docker-filesocket") {
-      version {
-        strictly("[2.0.0-202606131111,)")
-      }
-    }
-    implementation(libs.remoteApi) {
-      version {
-        strictly("[2.0.0-202606131148,)")
-      }
-    }
-    implementation(libs.slf4j) {
-      version {
-        strictly(libs.versions.slf4jVersionrange.get())
-        prefer(libs.versions.slf4j.get())
-      }
-    }
-    listOf(libs.bundles.okhttp).forEach {
-      implementation(it) {
-        version {
-          strictly(libs.versions.okhttpVersionrange.get())
-          prefer(libs.versions.okhttp.get())
-        }
-      }
-    }
-    listOf(libs.bundles.okio).forEach {
-      implementation(it) {
-        version {
-          strictly(libs.versions.okioVersionrange.get())
-          prefer(libs.versions.okio.get())
-        }
-      }
-    }
-    listOf(libs.bundles.kotlin).forEach {
-      implementation(it) {
-        version {
-          strictly(libs.versions.kotlinVersionrange.get())
-          prefer(libs.versions.kotlin.get())
-        }
-      }
-    }
-    listOf(libs.groovy4).forEach {
-      implementation(it) {
-        version {
-          strictly(libs.versions.groovy4Versionrange.get())
-          prefer(libs.versions.groovy4.get())
-        }
-      }
-    }
-    listOf(libs.bundles.moshi).forEach {
-      implementation(it) {
-        version {
-          strictly(libs.versions.moshiVersionrange.get())
-          prefer(libs.versions.moshi.get())
-        }
-      }
-    }
-  }
+evaluationDependsOn(":client")
 
-  // TODO consider changing this from api to implementation.
-  // The change would require to move api.core client classes like `ClientException` to another module.
-  api("de.gesellix:docker-remote-api-client:2.0.202612042345")
-  implementation("de.gesellix:docker-filesocket:2.0.202612032315")
-  api(libs.remoteApi)
-  api("de.gesellix:docker-compose:2.0.202611291831")
+val clientProject = project(":client")
+val clientVersion = clientProject.extra["artifactVersion"] as String
+val variantVersion = "${clientVersion}-groovy-4"
+val deprecationMessage = "de.gesellix:docker-client:${variantVersion} is deprecated:" +
+    " the library doesn't depend on Groovy anymore." +
+    " Please use de.gesellix:docker-client:${clientVersion} instead," +
+    " the -groovy-4 versions will be discontinued."
 
-  implementation(libs.groovy4)
-
-  api(libs.moshi)
-  implementation(libs.re2j)
-
-  implementation(libs.slf4j)
-  testImplementation("ch.qos.logback:logback-classic:${libs.versions.logbackVersionrange.get()}!!${libs.versions.logback.get()}")
-
-  implementation(libs.okio)
-  implementation(libs.okioJvm)
-  api(libs.okhttp)
-  testImplementation("com.squareup.okhttp3:mockwebserver:${libs.versions.okhttp.get()}")
-
-  implementation("org.apache.commons:commons-compress:1.28.0")
-
-//  implementation("org.bouncycastle:bcpkix-jdk18on:1.80")
-
-  testImplementation("de.gesellix:testutil:[2.0.0-202606131033,)")
-
-  testImplementation("org.junit.platform:junit-platform-launcher:6.1.3")
-  testImplementation("org.spockframework:spock-core:2.5-groovy-4.0")
-  testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")
-  testRuntimeOnly("org.objenesis:objenesis:3.6")
-  testImplementation("org.mockito:mockito-core:5.25.0")
-
-  testImplementation("org.apache.commons:commons-lang3:3.22.0")
+// Same dependencies and constraints as :client (main only), so that both artifacts behave the same.
+listOf("api", "implementation", "compileOnly", "runtimeOnly").forEach { name ->
+  val source = clientProject.configurations[name]
+  source.dependencies.forEach { dependencies.add(name, it.copy()) }
+  source.dependencyConstraints.forEach { dependencies.constraints.add(name, it) }
 }
 
 java {
@@ -112,25 +42,35 @@ java {
   }
 }
 
-java {
-  sourceSets {
-    main {
-      groovy {
-        srcDirs(project(":client").sourceSets["main"].allJava)
-      }
-      resources {
-        srcDirs(project(":client").sourceSets["main"].resources)
-      }
+val deprecationMarker by tasks.registering {
+  val outputDir = layout.buildDirectory.dir("generated/deprecation-marker")
+  val message = deprecationMessage
+  inputs.property("message", message)
+  outputs.dir(outputDir)
+  doLast {
+    outputDir.get().asFile.deleteRecursively()
+    // must match de.gesellix.docker.client.DeprecatedArtifactVariant.MARKER (checked by DeprecatedVariantMarkerTest)
+    val marker = outputDir.get().file("META-INF/de.gesellix/docker-client/deprecated-variant.properties").asFile
+    marker.parentFile.mkdirs()
+    marker.writeText("message=${message}\n", Charsets.ISO_8859_1)
+  }
+}
+
+sourceSets {
+  main {
+    java {
+      setSrcDirs(clientProject.sourceSets["main"].java.srcDirs)
     }
-    test {
-      groovy {
-        srcDirs(project(":client").sourceSets["test"].allJava)
-      }
-      resources {
-        srcDirs(project(":client").sourceSets["test"].resources)
-      }
+    resources {
+      setSrcDirs(clientProject.sourceSets["main"].resources.srcDirs)
+      srcDir(deprecationMarker)
     }
   }
+}
+
+dependencies {
+  testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
 tasks {
@@ -140,9 +80,6 @@ tasks {
 
   withType<Test> {
     useJUnitPlatform()
-
-    // minimal way of providing a special environment variable for the EnvFileParserTest
-    environment("A_KNOWN_VARIABLE", "my value")
   }
 }
 
@@ -165,8 +102,6 @@ artifacts {
 
 fun findProperty(s: String) = project.findProperty(s) as String?
 
-val isSnapshot = project.version == "unspecified"
-val artifactVersion = if (!isSnapshot) project.version as String else SimpleDateFormat("yyyy-MM-dd\'T\'HH-mm-ss").format(Date())!!
 val publicationName = "dockerClient"
 publishing {
   repositories {
@@ -183,7 +118,7 @@ publishing {
     register(publicationName, MavenPublication::class) {
       pom {
         name.set("docker-client")
-        description.set("A Docker client for the JVM written in Groovy")
+        description.set("Deprecated variant of de.gesellix:docker-client, please use the version without the -groovy-4 suffix")
         url.set("https://github.com/gesellix/docker-client")
         licenses {
           license {
@@ -203,9 +138,17 @@ publishing {
           developerConnection.set("scm:git:ssh://github.com/gesellix/docker-client.git")
           url.set("https://github.com/gesellix/docker-client")
         }
+        distributionManagement {
+          relocation {
+            groupId.set("de.gesellix")
+            artifactId.set("docker-client")
+            version.set(clientVersion)
+            message.set(deprecationMessage)
+          }
+        }
       }
       artifactId = "docker-client"
-      version = "${artifactVersion}-groovy-4"
+      version = variantVersion
       from(components["java"])
       artifact(sourcesJar.get())
       artifact(javadocJar.get())

@@ -138,6 +138,8 @@ fun findProperty(s: String) = project.findProperty(s) as String?
 
 val isSnapshot = project.version == "unspecified"
 val artifactVersion = if (!isSnapshot) project.version as String else SimpleDateFormat("yyyy-MM-dd\'T\'HH-mm-ss").format(Date())!!
+// used by the deprecated variant (client-groovy4), so both refer to the same version
+extra["artifactVersion"] = artifactVersion
 val publicationName = "dockerClient"
 publishing {
   repositories {

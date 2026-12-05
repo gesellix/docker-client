@@ -10,6 +10,10 @@ import static de.gesellix.docker.engine.DockerVersion.parseDockerVersion;
 
 public class LocalDocker {
 
+  static {
+    DeprecatedArtifactVariant.warnOnce();
+  }
+
   private static final Logger log = LoggerFactory.getLogger(LocalDocker.class);
 
   public static void main(String... args) {
