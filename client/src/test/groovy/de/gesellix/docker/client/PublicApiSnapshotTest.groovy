@@ -38,6 +38,7 @@ class PublicApiSnapshotTest extends Specification {
       "de.gesellix.docker.client.service.ManageServiceClient",
       "de.gesellix.docker.client.stack.DeployConfigReader",
       "de.gesellix.docker.client.stack.DeployConfigReader\$NetworkConfigByTargetComparator",
+      "de.gesellix.docker.client.stack.DeployConfigReader\$Networks",
       "de.gesellix.docker.client.stack.ManageStackClient",
       "de.gesellix.docker.client.stack.ManageStackClient\$ServiceInfo",
   ]
