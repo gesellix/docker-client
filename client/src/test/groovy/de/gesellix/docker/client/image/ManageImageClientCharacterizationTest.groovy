@@ -200,4 +200,30 @@ class ManageImageClientCharacterizationTest extends Specification {
     then:
     1 * imageApi.imageSearch("term", 25, null)
   }
+
+  def "findImageId asks for digests only when looking up a digest"() {
+    given:
+    imageApi.imageList(*_) >> []
+
+    when:
+    service.findImageId("image@sha256:abc")
+    service.findImageId("image")
+
+    then:
+    1 * imageApi.imageList(false, null, true) >> []
+    1 * imageApi.imageList(false, null, null) >> []
+  }
+
+  def "images(Map) coerces values with Groovy truthiness (current behaviour)"() {
+    when:
+    service.images([all: "yes", digests: "1"])
+    service.images([all: "", digests: 0])
+    service.images([all: "false"])
+
+    then:
+    1 * imageApi.imageList(true, null, true)
+    1 * imageApi.imageList(false, null, false)
+    // a non-empty String is true, even "false"
+    1 * imageApi.imageList(true, null, null)
+  }
 }
