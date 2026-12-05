@@ -185,4 +185,67 @@ class ManageContainerClientCharacterizationTest extends Specification {
     then:
     1 * containerApi.containerLogs(*_) >> { args -> (args[8] as StreamCallback).onFinished() }
   }
+
+  def "commit coerces Map values the Groovy way and adds the container to a non-empty query (current behaviour)"() {
+    given:
+    def imageApi = Mock(de.gesellix.docker.remote.api.client.ImageApi)
+    client.imageApi >> imageApi
+    Map query = [repo: "r", pause: "false", tag: 42]
+    Map config = [Cmd: "sh", Tty: "", StopTimeout: "5", Env: ["A=1"], Entrypoint: ["a", "b"], Labels: [l: "v"], AttachStdin: 1]
+
+    when:
+    service.commit("c", query, config)
+
+    then:
+    1 * imageApi.imageCommit("c", "r", "42", null, null, true, null, { de.gesellix.docker.remote.api.ContainerConfig cfg ->
+      cfg.cmd == ["sh"] && cfg.tty == false && cfg.stopTimeout == 5 && cfg.env == ["A=1"] &&
+          cfg.entrypoint == ["a", "b"] && cfg.labels == [l: "v"] && cfg.attachStdin == true &&
+          cfg.hostname == null && cfg.openStdin == null && cfg.healthcheck != null
+    })
+    query.container == "c"
+  }
+
+  def "commit with an empty query does not modify it"() {
+    given:
+    def imageApi = Mock(de.gesellix.docker.remote.api.client.ImageApi)
+    client.imageApi >> imageApi
+    Map query = [:]
+
+    when:
+    service.commit("c", query)
+
+    then:
+    1 * imageApi.imageCommit("c", null, null, null, null, null, null, _)
+    query == [:]
+  }
+
+  def "logs and ps coerce Map values the Groovy way (current behaviour)"() {
+    when:
+    service.logs("c", [follow: "false", since: "10", until: 20L, timestamps: 1, tail: 5], Mock(StreamCallback), Duration.ofSeconds(1))
+    service.ps([all: "false", limit: "3", size: ""])
+
+    then:
+    1 * containerApi.containerLogs("c", true, true, true, 10, 20, true, "5", _, 1000L)
+    1 * containerApi.containerList(true, 3, false, null)
+  }
+
+  def "rm coerces query values with Groovy truth"() {
+    when:
+    service.rm("c", [v: "yes", force: 0])
+
+    then:
+    1 * containerApi.containerDelete("c", true, false, null)
+  }
+
+  def "exec coerces execConfig values with Groovy truth"() {
+    given:
+    def callback = Mock(StreamCallback)
+
+    when:
+    service.exec("c", ["ls"], callback, Duration.ofSeconds(1), [AttachStdin: "x", Tty: 0, Detach: "y"])
+
+    then:
+    1 * execApi.containerExec("c", { it.attachStdin == true && it.tty == false }) >> new de.gesellix.docker.remote.api.IDResponse("e1")
+    1 * execApi.execStart("e1", { it.detach == true && it.tty == false }, callback, 1000L)
+  }
 }
