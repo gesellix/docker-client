@@ -1,0 +1,594 @@
+{
+  "services": {
+    "defaults": {
+      "Name": "ns_defaults",
+      "Labels": {
+        "com.docker.stack.namespace": "ns"
+      },
+      "TaskTemplate": {
+        "PluginSpec": null,
+        "ContainerSpec": {
+          "Image": "example/defaults",
+          "Labels": {
+            "com.docker.stack.namespace": "ns"
+          },
+          "Command": [],
+          "Args": [],
+          "Hostname": null,
+          "Env": [],
+          "Dir": null,
+          "User": null,
+          "Groups": [],
+          "Privileges": null,
+          "TTY": null,
+          "OpenStdin": null,
+          "ReadOnly": null,
+          "Mounts": [],
+          "StopSignal": null,
+          "StopGracePeriod": null,
+          "HealthCheck": null,
+          "Hosts": [],
+          "DNSConfig": null,
+          "Secrets": [],
+          "OomScoreAdj": null,
+          "Configs": [],
+          "Isolation": null,
+          "Init": null,
+          "Sysctls": {},
+          "CapabilityAdd": [],
+          "CapabilityDrop": [],
+          "Ulimits": []
+        },
+        "NetworkAttachmentSpec": null,
+        "Resources": {
+          "Limits": null,
+          "Reservations": null,
+          "SwapBytes": null,
+          "MemorySwappiness": null
+        },
+        "RestartPolicy": null,
+        "Placement": {
+          "Constraints": null,
+          "Preferences": null,
+          "MaxReplicas": null,
+          "Platforms": null
+        },
+        "ForceUpdate": null,
+        "Runtime": null,
+        "Networks": [
+          {
+            "Target": "ns_default",
+            "Aliases": [
+              "defaults"
+            ],
+            "DriverOpts": null
+          }
+        ],
+        "LogDriver": null
+      },
+      "Mode": {
+        "Replicated": {
+          "Replicas": 1
+        },
+        "Global": null,
+        "ReplicatedJob": null,
+        "GlobalJob": null
+      },
+      "UpdateConfig": null,
+      "RollbackConfig": null,
+      "Networks": [
+        {
+          "Target": "ns_default",
+          "Aliases": [
+            "defaults"
+          ],
+          "DriverOpts": null
+        }
+      ],
+      "EndpointSpec": {
+        "Mode": "vip",
+        "Ports": []
+      }
+    },
+    "web": {
+      "Name": "ns_web",
+      "Labels": {
+        "service.label": "s",
+        "com.docker.stack.namespace": "ns"
+      },
+      "TaskTemplate": {
+        "PluginSpec": null,
+        "ContainerSpec": {
+          "Image": "example/web:1.2.3",
+          "Labels": {
+            "container.label": "c",
+            "com.docker.stack.namespace": "ns"
+          },
+          "Command": [
+            "/bin/entry",
+            "--flag"
+          ],
+          "Args": [
+            "serve --port 8080"
+          ],
+          "Hostname": "web-host",
+          "Env": [
+            "A_KNOWN_VARIABLE=my value",
+            "FROM_ENV=some-value",
+            "FROM_FILE=file-value",
+            "LEADING_SPACE=kept",
+            "PLAIN=plain"
+          ],
+          "Dir": "/app",
+          "User": "1000",
+          "Groups": [],
+          "Privileges": null,
+          "TTY": true,
+          "OpenStdin": true,
+          "ReadOnly": null,
+          "Mounts": [
+            {
+              "Target": "/data",
+              "Source": "ns_data",
+              "Type": "volume",
+              "ReadOnly": true,
+              "Consistency": null,
+              "BindOptions": null,
+              "VolumeOptions": {
+                "NoCopy": false,
+                "Labels": {
+                  "volume.label": "v",
+                  "com.docker.stack.namespace": "ns"
+                },
+                "DriverConfig": {
+                  "Name": "local",
+                  "Options": {
+                    "type": "tmpfs",
+                    "device": "tmpfs"
+                  }
+                },
+                "Subpath": null
+              },
+              "ImageOptions": null,
+              "TmpfsOptions": null
+            },
+            {
+              "Target": "/data-nocopy",
+              "Source": "ns_data",
+              "Type": "volume",
+              "ReadOnly": false,
+              "Consistency": null,
+              "BindOptions": null,
+              "VolumeOptions": {
+                "NoCopy": true,
+                "Labels": {
+                  "volume.label": "v",
+                  "com.docker.stack.namespace": "ns"
+                },
+                "DriverConfig": {
+                  "Name": "local",
+                  "Options": {
+                    "type": "tmpfs",
+                    "device": "tmpfs"
+                  }
+                },
+                "Subpath": null
+              },
+              "ImageOptions": null,
+              "TmpfsOptions": null
+            },
+            {
+              "Target": "/ext-data",
+              "Source": "an-ext-volume",
+              "Type": "volume",
+              "ReadOnly": false,
+              "Consistency": null,
+              "BindOptions": null,
+              "VolumeOptions": {
+                "NoCopy": false,
+                "Labels": null,
+                "DriverConfig": null,
+                "Subpath": null
+              },
+              "ImageOptions": null,
+              "TmpfsOptions": null
+            },
+            {
+              "Target": "/bound",
+              "Source": "/host/path",
+              "Type": "bind",
+              "ReadOnly": false,
+              "Consistency": null,
+              "BindOptions": null,
+              "VolumeOptions": null,
+              "ImageOptions": null,
+              "TmpfsOptions": null
+            },
+            {
+              "Target": "/anonymous",
+              "Source": null,
+              "Type": "volume",
+              "ReadOnly": null,
+              "Consistency": null,
+              "BindOptions": null,
+              "VolumeOptions": null,
+              "ImageOptions": null,
+              "TmpfsOptions": null
+            }
+          ],
+          "StopSignal": "SIGTERM",
+          "StopGracePeriod": 90000000000,
+          "HealthCheck": {
+            "Test": [
+              "CMD",
+              "curl",
+              "-f",
+              "http://localhost"
+            ],
+            "Interval": 90000000000,
+            "Timeout": 10000000000,
+            "Retries": 3,
+            "StartPeriod": 40000000000,
+            "StartInterval": 5000000000
+          },
+          "Hosts": [
+            "otherhost 50.31.209.229",
+            "somehost 162.242.195.82"
+          ],
+          "DNSConfig": null,
+          "Secrets": [
+            {
+              "File": {
+                "Name": "my-secret",
+                "UID": "0",
+                "GID": "0",
+                "Mode": 292
+              },
+              "SecretID": "<WILL_BE_PROVIDED_DURING_DEPLOY>",
+              "SecretName": "ns_my-secret"
+            },
+            {
+              "File": {
+                "Name": "renamed-secret",
+                "UID": "103",
+                "GID": "103",
+                "Mode": 288
+              },
+              "SecretID": "<WILL_BE_PROVIDED_DURING_DEPLOY>",
+              "SecretName": "ns_my-secret"
+            }
+          ],
+          "OomScoreAdj": null,
+          "Configs": [
+            {
+              "File": {
+                "Name": "my-config",
+                "UID": "0",
+                "GID": "0",
+                "Mode": 292
+              },
+              "Runtime": null,
+              "ConfigID": "<WILL_BE_PROVIDED_DURING_DEPLOY>",
+              "ConfigName": "ns_my-config"
+            }
+          ],
+          "Isolation": null,
+          "Init": null,
+          "Sysctls": {},
+          "CapabilityAdd": [],
+          "CapabilityDrop": [],
+          "Ulimits": []
+        },
+        "NetworkAttachmentSpec": null,
+        "Resources": {
+          "Limits": {
+            "NanoCPUs": 500000000,
+            "MemoryBytes": 52428800,
+            "Pids": null
+          },
+          "Reservations": {
+            "NanoCPUs": 250000000,
+            "MemoryBytes": 20971520,
+            "GenericResources": null
+          },
+          "SwapBytes": null,
+          "MemorySwappiness": null
+        },
+        "RestartPolicy": {
+          "Condition": "on-failure",
+          "Delay": 5000000000,
+          "MaxAttempts": 3,
+          "Window": 120000000000
+        },
+        "Placement": {
+          "Constraints": [
+            "node.role == manager"
+          ],
+          "Preferences": [
+            {
+              "Spread": {
+                "SpreadDescriptor": "node.labels.zone"
+              }
+            }
+          ],
+          "MaxReplicas": null,
+          "Platforms": null
+        },
+        "ForceUpdate": null,
+        "Runtime": null,
+        "Networks": [
+          {
+            "Target": "an-ext-network",
+            "Aliases": [
+              "web"
+            ],
+            "DriverOpts": null
+          },
+          {
+            "Target": "my-named-network",
+            "Aliases": [
+              "web"
+            ],
+            "DriverOpts": null
+          },
+          {
+            "Target": "ns_my-subnet",
+            "Aliases": [
+              "web-alias",
+              "web"
+            ],
+            "DriverOpts": null
+          }
+        ],
+        "LogDriver": {
+          "Name": "json-file",
+          "Options": {
+            "max-size": "200k",
+            "max-file": "10"
+          }
+        }
+      },
+      "Mode": {
+        "Replicated": {
+          "Replicas": 2
+        },
+        "Global": null,
+        "ReplicatedJob": null,
+        "GlobalJob": null
+      },
+      "UpdateConfig": {
+        "Parallelism": 2,
+        "Delay": 10000000000,
+        "FailureAction": "rollback",
+        "Monitor": 30000000000,
+        "MaxFailureRatio": "0.300000011920928955078125",
+        "Order": "start-first"
+      },
+      "RollbackConfig": null,
+      "Networks": [
+        {
+          "Target": "an-ext-network",
+          "Aliases": [
+            "web"
+          ],
+          "DriverOpts": null
+        },
+        {
+          "Target": "my-named-network",
+          "Aliases": [
+            "web"
+          ],
+          "DriverOpts": null
+        },
+        {
+          "Target": "ns_my-subnet",
+          "Aliases": [
+            "web-alias",
+            "web"
+          ],
+          "DriverOpts": null
+        }
+      ],
+      "EndpointSpec": {
+        "Mode": "vip",
+        "Ports": [
+          {
+            "Name": null,
+            "Protocol": "tcp",
+            "TargetPort": 80,
+            "PublishedPort": 8080,
+            "PublishMode": "ingress"
+          },
+          {
+            "Name": null,
+            "Protocol": "tcp",
+            "TargetPort": 443,
+            "PublishedPort": 8443,
+            "PublishMode": "host"
+          }
+        ]
+      }
+    },
+    "worker": {
+      "Name": "ns_worker",
+      "Labels": {
+        "com.docker.stack.namespace": "ns"
+      },
+      "TaskTemplate": {
+        "PluginSpec": null,
+        "ContainerSpec": {
+          "Image": "example/worker",
+          "Labels": {
+            "com.docker.stack.namespace": "ns"
+          },
+          "Command": [],
+          "Args": [],
+          "Hostname": null,
+          "Env": [],
+          "Dir": null,
+          "User": null,
+          "Groups": [],
+          "Privileges": null,
+          "TTY": null,
+          "OpenStdin": null,
+          "ReadOnly": null,
+          "Mounts": [],
+          "StopSignal": null,
+          "StopGracePeriod": null,
+          "HealthCheck": null,
+          "Hosts": [],
+          "DNSConfig": null,
+          "Secrets": [],
+          "OomScoreAdj": null,
+          "Configs": [],
+          "Isolation": null,
+          "Init": null,
+          "Sysctls": {},
+          "CapabilityAdd": [],
+          "CapabilityDrop": [],
+          "Ulimits": []
+        },
+        "NetworkAttachmentSpec": null,
+        "Resources": {
+          "Limits": null,
+          "Reservations": null,
+          "SwapBytes": null,
+          "MemorySwappiness": null
+        },
+        "RestartPolicy": {
+          "Condition": "on-failure",
+          "Delay": null,
+          "MaxAttempts": 5,
+          "Window": null
+        },
+        "Placement": {
+          "Constraints": null,
+          "Preferences": null,
+          "MaxReplicas": null,
+          "Platforms": null
+        },
+        "ForceUpdate": null,
+        "Runtime": null,
+        "Networks": [
+          {
+            "Target": "ns_default",
+            "Aliases": [
+              "worker"
+            ],
+            "DriverOpts": null
+          }
+        ],
+        "LogDriver": null
+      },
+      "Mode": {
+        "Replicated": null,
+        "Global": {},
+        "ReplicatedJob": null,
+        "GlobalJob": null
+      },
+      "UpdateConfig": null,
+      "RollbackConfig": null,
+      "Networks": [
+        {
+          "Target": "ns_default",
+          "Aliases": [
+            "worker"
+          ],
+          "DriverOpts": null
+        }
+      ],
+      "EndpointSpec": {
+        "Mode": "vip",
+        "Ports": []
+      }
+    }
+  },
+  "networks": {
+    "default": {
+      "Name": "ns_default",
+      "Driver": "overlay",
+      "Scope": null,
+      "Internal": null,
+      "Attachable": null,
+      "Ingress": null,
+      "ConfigOnly": null,
+      "ConfigFrom": null,
+      "IPAM": null,
+      "EnableIPv4": null,
+      "EnableIPv6": null,
+      "Options": null,
+      "Labels": {
+        "com.docker.stack.namespace": "ns"
+      }
+    },
+    "my-subnet": {
+      "Name": "ns_my-subnet",
+      "Driver": "overlay",
+      "Scope": null,
+      "Internal": false,
+      "Attachable": true,
+      "Ingress": null,
+      "ConfigOnly": null,
+      "ConfigFrom": null,
+      "IPAM": {
+        "Driver": "default",
+        "Config": [
+          {
+            "Subnet": "172.28.0.0/16",
+            "IPRange": null,
+            "Gateway": null,
+            "AuxiliaryAddresses": null
+          }
+        ],
+        "Options": null
+      },
+      "EnableIPv4": null,
+      "EnableIPv6": null,
+      "Options": {
+        "encrypted": "true"
+      },
+      "Labels": {
+        "network.label": "n",
+        "com.docker.stack.namespace": "ns"
+      }
+    },
+    "named-network": {
+      "Name": "my-named-network",
+      "Driver": "overlay",
+      "Scope": null,
+      "Internal": false,
+      "Attachable": false,
+      "Ingress": null,
+      "ConfigOnly": null,
+      "ConfigFrom": null,
+      "IPAM": null,
+      "EnableIPv4": null,
+      "EnableIPv6": null,
+      "Options": {},
+      "Labels": {
+        "com.docker.stack.namespace": "ns"
+      }
+    }
+  },
+  "secrets": {
+    "my-secret": {
+      "name": "ns_my-secret",
+      "data": "secret-content\n",
+      "labels": {
+        "com.docker.stack.namespace": "ns"
+      },
+      "driver": null,
+      "templating": null
+    }
+  },
+  "configs": {
+    "my-config": {
+      "name": "ns_my-config",
+      "data": "config-content\n",
+      "labels": {
+        "com.docker.stack.namespace": "ns"
+      },
+      "templating": null
+    }
+  }
+}

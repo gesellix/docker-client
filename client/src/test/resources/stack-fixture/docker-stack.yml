@@ -1,0 +1,153 @@
+---
+# Fixture for DeployConfigReaderGoldenTest: covers as many
+# compose features as DeployConfigReader converts.
+version: "3.9"
+services:
+  web:
+    image: example/web:${IMAGE_VERSION}
+    entrypoint: ["/bin/entry", "--flag"]
+    command: "serve --port 8080"
+    hostname: web-host
+    user: "1000"
+    working_dir: /app
+    tty: true
+    stdin_open: true
+    stop_signal: SIGTERM
+    stop_grace_period: 1m30s
+    labels:
+      container.label: "c"
+    env_file:
+      # relative paths would be resolved against working_dir (/app), see rm-groovy notes
+      - ${FIXTURE_DIR}/web.env
+    environment:
+      FROM_ENV: ${SOME_VAR}
+      PLAIN: plain
+    extra_hosts:
+      - "somehost:162.242.195.82"
+      - "otherhost:50.31.209.229"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 1m30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+      start_interval: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "200k"
+        max-file: "10"
+    ports:
+      - "8080:80"
+      - target: 443
+        published: 8443
+        protocol: tcp
+        mode: host
+    deploy:
+      mode: replicated
+      replicas: 2
+      endpoint_mode: vip
+      labels:
+        service.label: "s"
+      update_config:
+        parallelism: 2
+        delay: 10s
+        failure_action: rollback
+        monitor: 30s
+        max_failure_ratio: 0.3
+        order: start-first
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 52428800
+        reservations:
+          cpus: "0.25"
+          memory: 20971520
+      placement:
+        constraints:
+          - node.role == manager
+        preferences:
+          - spread: node.labels.zone
+    secrets:
+      - my-secret
+      - source: my-secret
+        target: renamed-secret
+        uid: "103"
+        gid: "103"
+        mode: 0440
+    configs:
+      - my-config
+    networks:
+      my-subnet:
+        aliases:
+          - web-alias
+      ext-network:
+      named-network:
+    volumes:
+      # long syntax with read_only isn't supported by de.gesellix:docker-compose
+      - "data:/data:ro"
+      - type: volume
+        source: data
+        target: /data-nocopy
+        volume:
+          nocopy: true
+      - type: volume
+        source: ext-data
+        target: /ext-data
+      # bind.propagation in long syntax isn't supported by de.gesellix:docker-compose
+      - "/host/path:/bound:rw"
+      - type: volume
+        target: /anonymous
+
+  worker:
+    image: example/worker
+    restart: "on-failure:5"
+    deploy:
+      mode: global
+
+  defaults:
+    image: example/defaults
+
+networks:
+  my-subnet:
+    driver: overlay
+    attachable: true
+    labels:
+      network.label: "n"
+    driver_opts:
+      encrypted: "true"
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.28.0.0/16
+  ext-network:
+    external:
+      name: an-ext-network
+  named-network:
+    name: my-named-network
+
+volumes:
+  data:
+    driver: local
+    labels:
+      volume.label: "v"
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+  ext-data:
+    external:
+      name: an-ext-volume
+
+configs:
+  my-config:
+    file: ./my-config.txt
+
+secrets:
+  my-secret:
+    file: ./my-secret.txt
+...
