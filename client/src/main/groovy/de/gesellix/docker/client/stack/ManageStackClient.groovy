@@ -9,6 +9,8 @@ import de.gesellix.docker.client.secret.ManageSecret
 import de.gesellix.docker.client.service.ManageService
 import de.gesellix.docker.client.stack.types.StackConfig
 import de.gesellix.docker.client.stack.types.StackSecret
+// explicit import: Groovy 4 would otherwise resolve `Stack` to java.util.Stack (default import)
+import de.gesellix.docker.client.stack.Stack
 import de.gesellix.docker.client.system.ManageSystem
 import de.gesellix.docker.client.tasks.ManageTask
 import de.gesellix.docker.remote.api.Config
