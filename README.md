@@ -4,7 +4,11 @@
 
 # Docker Client
 
-A Docker HTTP client for the Java VM written in Groovy
+A Docker HTTP client for the Java VM.
+
+The library is written in Java and doesn't depend on Groovy, so it works with any Groovy version, or without Groovy.
+ Earlier releases were written in Groovy and had a second variant per release for Groovy 4, with the version suffix
+ `-groovy-4`. Those versions are deprecated: please use the version without suffix.
 
 This client library aims at supporting all existing [Docker api endpoints](https://docs.docker.com/engine/api/),
  which effectively allows to use it in place of the official Docker client binary.
