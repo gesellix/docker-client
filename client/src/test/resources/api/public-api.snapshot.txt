@@ -467,6 +467,7 @@ public class de.gesellix.docker.client.stack.DeployConfigReader {
   boolean isReadOnly(java.util.List<java.lang.String>)
   boolean isUserDefined(java.lang.String, boolean)
   de.gesellix.docker.client.DockerClient getDockerClient()
+  de.gesellix.docker.client.stack.DeployConfigReader$Networks networks(java.lang.String, java.util.List<java.lang.String>, java.util.Map<java.lang.String, de.gesellix.docker.compose.types.StackNetwork>)
   de.gesellix.docker.client.stack.DeployStackConfig loadCompose(java.lang.String, java.io.InputStream, java.lang.String)
   de.gesellix.docker.client.stack.DeployStackConfig loadCompose(java.lang.String, java.io.InputStream, java.lang.String, java.util.Map<java.lang.String, java.lang.String>)
   de.gesellix.docker.compose.ComposeFileReader getComposeFileReader()
@@ -483,9 +484,7 @@ public class de.gesellix.docker.client.stack.DeployConfigReader {
   de.gesellix.docker.remote.api.TaskSpecLogDriver logDriver(de.gesellix.docker.compose.types.Logging)
   de.gesellix.docker.remote.api.TaskSpecResources serviceResources(de.gesellix.docker.compose.types.Resources)
   de.gesellix.docker.remote.api.TaskSpecRestartPolicy restartPolicy(java.lang.String, de.gesellix.docker.compose.types.RestartPolicy)
-  final java.lang.String getNumberWithUnitRegex()
-  final java.util.regex.Pattern getPattern()
-  groovy.lang.Tuple2<java.util.Map<java.lang.String, de.gesellix.docker.remote.api.NetworkCreateRequest>, java.util.List<java.lang.String>> networks(java.lang.String, java.util.List<java.lang.String>, java.util.Map<java.lang.String, de.gesellix.docker.compose.types.StackNetwork>)
+  java.lang.String getNumberWithUnitRegex()
   java.lang.String getTargetNetworkName(java.lang.String, java.lang.String, java.util.Map<java.lang.String, de.gesellix.docker.compose.types.StackNetwork>)
   java.time.Duration parseDuration(java.lang.String)
   java.util.List<de.gesellix.docker.remote.api.Mount> volumesToMounts(java.lang.String, java.util.List<de.gesellix.docker.compose.types.ServiceVolume>, java.util.Map<java.lang.String, de.gesellix.docker.compose.types.StackVolume>)
@@ -501,6 +500,7 @@ public class de.gesellix.docker.client.stack.DeployConfigReader {
   java.util.Map<java.lang.String, java.lang.String> getLabels(java.lang.String, de.gesellix.docker.compose.types.StackNetwork)
   java.util.Map<java.lang.String, java.lang.String> parseRestartPolicy(java.lang.String)
   java.util.Map<java.lang.String, java.time.temporal.ChronoUnit> getUnitBySymbol()
+  java.util.regex.Pattern getPattern()
   void setComposeFileReader(de.gesellix.docker.compose.ComposeFileReader)
   void setDockerClient(de.gesellix.docker.client.DockerClient)
   void setUnitBySymbol(java.util.Map<java.lang.String, java.time.temporal.ChronoUnit>)
@@ -510,6 +510,16 @@ public class de.gesellix.docker.client.stack.DeployConfigReader {
 public static class de.gesellix.docker.client.stack.DeployConfigReader$NetworkConfigByTargetComparator implements java.util.Comparator<de.gesellix.docker.remote.api.NetworkAttachmentConfig> {
   <init>()
   int compare(de.gesellix.docker.remote.api.NetworkAttachmentConfig, de.gesellix.docker.remote.api.NetworkAttachmentConfig)
+}
+
+public static class de.gesellix.docker.client.stack.DeployConfigReader$Networks {
+  <init>(java.util.Map<java.lang.String, de.gesellix.docker.remote.api.NetworkCreateRequest>, java.util.List<java.lang.String>)
+  boolean equals(java.lang.Object)
+  int hashCode()
+  java.lang.Object getAt(int)
+  java.lang.String toString()
+  java.util.List<java.lang.String> getExternalNetworkNames()
+  java.util.Map<java.lang.String, de.gesellix.docker.remote.api.NetworkCreateRequest> getNetworkConfigs()
 }
 
 public class de.gesellix.docker.client.stack.ManageStackClient implements de.gesellix.docker.client.stack.ManageStack {
