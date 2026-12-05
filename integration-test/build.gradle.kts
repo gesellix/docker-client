@@ -59,7 +59,7 @@ dependencies {
     }
   }
   implementation(project(":client"))
-  testImplementation("org.apache.groovy:groovy-json:[4,5)")
+  testImplementation("org.apache.groovy:groovy-json:[6,7)")
   testImplementation("com.kohlschutter.junixsocket:junixsocket-core:[2.4,)")
   testImplementation("com.kohlschutter.junixsocket:junixsocket-common:[2.4,)")
   implementation(libs.remoteApi)
@@ -73,7 +73,7 @@ dependencies {
 
   testImplementation("de.gesellix:docker-registry:2.0.202611282234")
   testImplementation("de.gesellix:testutil:[2.0.0-202606131033,)")
-  testImplementation("org.spockframework:spock-core:2.5-groovy-4.0")
+  testImplementation("org.spockframework:spock-core:2.5-groovy-6.0")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
   testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")
   testImplementation("org.apache.commons:commons-lang3:3.22.0")

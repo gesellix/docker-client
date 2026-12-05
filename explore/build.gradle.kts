@@ -58,7 +58,7 @@ dependencies {
   implementation(libs.slf4j)
   runtimeOnly("ch.qos.logback:logback-classic:${libs.versions.logbackVersionrange.get()}!!${libs.versions.logback.get()}")
 
-  testImplementation("org.spockframework:spock-core:2.5-groovy-4.0")
+  testImplementation("org.spockframework:spock-core:2.5-groovy-6.0")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
   testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")
   testRuntimeOnly("ch.qos.logback:logback-classic:${libs.versions.logbackVersionrange.get()}!!${libs.versions.logback.get()}")

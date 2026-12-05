@@ -13,8 +13,8 @@ val dependencyVersions = listOf(
   "org.apache.commons:commons-compress:1.28.0",
   "org.apache.commons:commons-lang3:3.22.0",
   "org.bouncycastle:bcpkix-jdk18on:1.87",
-  "org.apache.groovy:groovy:4.0.33",
-  "org.apache.groovy:groovy-json:4.0.33",
+  "org.apache.groovy:groovy:6.0.1",
+  "org.apache.groovy:groovy-json:6.0.1",
   "org.jetbrains:annotations:26.1.0",
   "org.junit:junit-bom:6.1.3",
   // also required by transitive dependencies (e.g. de.gesellix:docker-compose)
