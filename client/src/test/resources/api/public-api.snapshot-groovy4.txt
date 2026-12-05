@@ -518,7 +518,7 @@ public class de.gesellix.docker.client.stack.ManageStackClient implements de.ges
   de.gesellix.docker.client.EngineResponseContent<java.util.List<de.gesellix.docker.remote.api.Service>> stackServices(java.lang.String, java.util.Map)
   de.gesellix.docker.client.EngineResponseContent<java.util.List<de.gesellix.docker.remote.api.Task>> stackPs(java.lang.String)
   de.gesellix.docker.client.EngineResponseContent<java.util.List<de.gesellix.docker.remote.api.Task>> stackPs(java.lang.String, java.util.Map)
-  java.util.Collection<java.util.Stack> lsStacks()
+  java.util.Collection<de.gesellix.docker.client.stack.Stack> lsStacks()
   java.util.Map<java.lang.String, de.gesellix.docker.client.stack.ManageStackClient$ServiceInfo> getInfoByServiceId(de.gesellix.docker.client.EngineResponseContent<java.util.List<de.gesellix.docker.remote.api.Service>>)
   java.util.Map<java.lang.String, java.lang.String> createConfigs(java.lang.String, java.util.Map<java.lang.String, de.gesellix.docker.client.stack.types.StackConfig>)
   java.util.Map<java.lang.String, java.lang.String> createSecrets(java.lang.String, java.util.Map<java.lang.String, de.gesellix.docker.client.stack.types.StackSecret>)
