@@ -53,14 +53,6 @@ dependencies {
         }
       }
     }
-    listOf(libs.groovy3).forEach {
-      implementation(it) {
-        version {
-          strictly(libs.versions.groovy3Versionrange.get())
-          prefer(libs.versions.groovy3.get())
-        }
-      }
-    }
     listOf(libs.bundles.moshi).forEach {
       implementation(it) {
         version {
@@ -77,8 +69,6 @@ dependencies {
   implementation("de.gesellix:docker-filesocket:2.0.202612032315")
   api(libs.remoteApi)
   api("de.gesellix:docker-compose:2.0.202611291831")
-
-  implementation(libs.groovy3)
 
   api(libs.moshi)
   implementation(libs.re2j)
@@ -98,6 +88,8 @@ dependencies {
   testImplementation("de.gesellix:testutil:[2.0.0-202606131033,)")
 
   testImplementation("org.junit.platform:junit-platform-launcher:6.1.3")
+  // Groovy is only needed for the Spock tests, the library itself is plain Java.
+  testImplementation(libs.groovy3)
   testImplementation("org.spockframework:spock-core:2.5-groovy-3.0")
   testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")
   testRuntimeOnly("org.objenesis:objenesis:3.6")
@@ -162,7 +154,7 @@ publishing {
     register(publicationName, MavenPublication::class) {
       pom {
         name.set("docker-client")
-        description.set("A Docker client for the JVM written in Groovy")
+        description.set("A Docker client for the JVM")
         url.set("https://github.com/gesellix/docker-client")
         licenses {
           license {
