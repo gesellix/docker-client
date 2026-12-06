@@ -179,6 +179,38 @@ class ServiceConvergenceTest extends Specification {
     result.updateStatus.state == ServiceUpdateStatus.State.RollbackCompleted
   }
 
+  def "await waits until the swarm reports the rollback as completed"() {
+    given: "the rolled back tasks run, but the swarm's rollback monitor hasn't finished yet"
+    def rollingBack = replicated(1, Duration.ofMillis(1))
+    rollingBack.updateStatus = new ServiceUpdateStatus(ServiceUpdateStatus.State.RollbackStarted, null, null, "rolling back")
+    def rolledBack = replicated(1, Duration.ofMillis(1))
+    rolledBack.updateStatus = new ServiceUpdateStatus(ServiceUpdateStatus.State.RollbackCompleted, null, null, "rollback completed")
+    serviceApi.serviceInspect("svc", false) >>> [rollingBack, rollingBack, rollingBack, rollingBack, rolledBack]
+    nodeApi.nodeList(null) >> [node("node-1")]
+    taskApi.taskList(_) >> [task(1, Running, Running)]
+
+    when:
+    def result = convergence.await("svc", Duration.ofSeconds(5))
+
+    then:
+    result.updateStatus.state == ServiceUpdateStatus.State.RollbackCompleted
+  }
+
+  def "await times out while an update is still in progress"() {
+    given:
+    def updating = replicated(1, Duration.ofMillis(1))
+    updating.updateStatus = new ServiceUpdateStatus(ServiceUpdateStatus.State.Updating, null, null, "updating")
+    serviceApi.serviceInspect("svc", false) >> updating
+    nodeApi.nodeList(null) >> [node("node-1")]
+    taskApi.taskList(_) >> [task(1, Running, Running)]
+
+    when:
+    convergence.await("svc", Duration.ofMillis(50))
+
+    then:
+    thrown(ServiceConvergenceException)
+  }
+
   def "await counts only nodes that aren't down"() {
     given:
     def service = replicated(1, Duration.ofMillis(20))
