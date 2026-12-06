@@ -46,7 +46,7 @@ class DockerSwarmIntegrationSpec extends Specification {
     dockerClient = new DockerClientImpl()
 //        dockerClient.config.apiVersion = "v1.24"
     swarmAdvertiseAddr = new SwarmUtil().getAdvertiseAddr()
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def cleanup() {
@@ -66,7 +66,7 @@ class DockerSwarmIntegrationSpec extends Specification {
   def "list nodes"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    def nodeId = dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    def nodeId = SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
 
     when:
     def nodes = dockerClient.nodes().content
@@ -77,13 +77,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     firstNode.managerStatus.leader == true
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "inspect node"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    def nodeId = dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    def nodeId = SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
 
     when:
     def node = dockerClient.inspectNode(nodeId).content
@@ -93,13 +93,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     node.managerStatus.leader == true
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "update node"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    def nodeId = dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    def nodeId = SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def nodeInfo = dockerClient.inspectNode(nodeId).content
     def oldSpec = nodeInfo.spec
 
@@ -117,13 +117,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     dockerClient.info().content.swarm.localNodeState == LocalNodeState.Active
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "rm node"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    def nodeId = dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    def nodeId = SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
 
     when:
     dockerClient.rmNode(nodeId)
@@ -134,13 +134,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     exception.toString() =~ ".*node .+ is a cluster manager and is a member of the raft cluster. It must be demoted to worker before removal.*"
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "inspect swarm"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    def nodeId = dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    def nodeId = SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
 
     when:
     def response = dockerClient.inspectSwarm()
@@ -151,7 +151,7 @@ class DockerSwarmIntegrationSpec extends Specification {
     self == nodeId
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "init swarm"() {
@@ -160,20 +160,20 @@ class DockerSwarmIntegrationSpec extends Specification {
     def request = new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)
 
     when:
-    def nodeId = dockerClient.initSwarm(request).content
+    def nodeId = SwarmUtil.initSwarm(dockerClient, request).content
 
     then:
     nodeId =~ /[0-9a-f]+/
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "join swarm"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
     def managerRequest = new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)
-    dockerClient.initSwarm(managerRequest)
+    SwarmUtil.initSwarm(dockerClient, managerRequest)
     def joinRequest = new SwarmJoinRequest(
         "0.0.0.0:4711",
         null,
@@ -190,16 +190,16 @@ class DockerSwarmIntegrationSpec extends Specification {
     exception.toString().contains("This node is already part of a swarm")
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "leave swarm"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
 
     when:
-    dockerClient.leaveSwarm(false)
+    SwarmUtil.leaveSwarm(dockerClient, false)
 
     then:
     def exception = thrown(ServerException)
@@ -207,13 +207,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     exception.toString().contains("Removing the last manager erases all current state of the swarm")
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "update swarm"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def swarmInfo = dockerClient.inspectSwarm().content
     SwarmSpec spec = new SwarmSpec(
         swarmInfo.spec.name,
@@ -234,13 +234,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     notThrown(Exception)
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "rotate swarm worker token"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def previousToken = dockerClient.getSwarmWorkerToken()
 
     when:
@@ -253,13 +253,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     newToken.startsWith("SWMTKN")
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "rotate swarm manager token"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def previousToken = dockerClient.getSwarmManagerToken()
 
     when:
@@ -272,13 +272,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     newToken.startsWith("SWMTKN")
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "services"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
 
     when:
     def response = dockerClient.services()
@@ -287,13 +287,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     response.content == []
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "create service"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def serviceConfig = new ServiceCreateRequest().tap { s ->
       s.name = "echo-server"
       s.taskTemplate = new TaskSpec().tap { t ->
@@ -326,13 +326,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     cleanup:
     performSilently { dockerClient.rmService("echo-server") }
     performSilently { awaitServiceRemoved("echo-server") }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "rm service"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def serviceConfig = new ServiceCreateRequest().tap { s ->
       s.name = "echo-server"
       s.taskTemplate = new TaskSpec().tap { t ->
@@ -357,13 +357,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     notThrown(Exception)
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "inspect service"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def serviceConfig = new ServiceCreateRequest().tap { s ->
       s.name = "echo-server"
       s.taskTemplate = new TaskSpec().tap { t ->
@@ -390,13 +390,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     cleanup:
     performSilently { dockerClient.rmService("echo-server") }
     performSilently { awaitServiceRemoved("echo-server") }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "update service"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def serviceConfig = new ServiceCreateRequest(
         "update-service",
         [BeforeUpdate: "test-label"],
@@ -438,13 +438,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     cleanup:
     performSilently { dockerClient.rmService(serviceSpec.name) }
     performSilently { awaitServiceRemoved(serviceSpec.name) }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "tasks"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def serviceConfig = new ServiceCreateRequest().tap { s ->
       s.name = "echo-server"
       s.taskTemplate = new TaskSpec().tap { t ->
@@ -475,13 +475,13 @@ class DockerSwarmIntegrationSpec extends Specification {
     cleanup:
     performSilently { dockerClient.rmService("echo-server") }
     performSilently { awaitServiceRemoved("echo-server") }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "inspect task"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
     def serviceConfig = new ServiceCreateRequest().tap { s ->
       s.name = "echo-server"
       s.taskTemplate = new TaskSpec().tap { t ->
@@ -513,7 +513,7 @@ class DockerSwarmIntegrationSpec extends Specification {
     cleanup:
     performSilently { dockerClient.rmService("echo-server") }
     performSilently { awaitServiceRemoved("echo-server") }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def <R> R getWithRetry(CheckedSupplier<R> callable, Predicate retryIf) {

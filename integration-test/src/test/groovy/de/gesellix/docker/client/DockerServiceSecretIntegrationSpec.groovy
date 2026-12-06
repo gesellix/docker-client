@@ -19,7 +19,7 @@ class DockerServiceSecretIntegrationSpec extends Specification {
   def setupSpec() {
     dockerClient = new DockerClientImpl()
     swarmAdvertiseAddr = new SwarmUtil().getAdvertiseAddr()
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def cleanup() {
@@ -39,7 +39,7 @@ class DockerServiceSecretIntegrationSpec extends Specification {
   def "create, list, and remove a secret"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null))
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null))
 
     when:
     dockerClient.createSecret("test-secret", "some-secret-stuff".bytes)
@@ -52,7 +52,7 @@ class DockerServiceSecretIntegrationSpec extends Specification {
 
     cleanup:
     performSilently { dockerClient.rmSecret("test-secret") }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def performSilently(Closure action) {

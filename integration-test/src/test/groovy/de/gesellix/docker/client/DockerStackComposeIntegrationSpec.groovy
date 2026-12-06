@@ -28,7 +28,7 @@ class DockerStackComposeIntegrationSpec extends Specification {
     dockerClient = new DockerClientImpl()
     composeFilePath = Paths.get(getClass().getResource('compose/docker-stack.yml').toURI())
     swarmAdvertiseAddr = new SwarmUtil().getAdvertiseAddr()
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def cleanup() {
@@ -42,7 +42,7 @@ class DockerStackComposeIntegrationSpec extends Specification {
   def "deploy a new stack with compose file"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null))
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null))
 
     dockerClient.createNetwork(new NetworkCreateRequest("an-ext-network", "overlay",
         null, null, null, null, null, null, null, null, null, null, null
@@ -114,7 +114,7 @@ class DockerStackComposeIntegrationSpec extends Specification {
     composeStream.close()
     performSilently { dockerClient.stackRm(namespace) }
     delayAndRetrySilently { dockerClient.rmVolume("${namespace}_example") }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def performSilently(Closure action) {

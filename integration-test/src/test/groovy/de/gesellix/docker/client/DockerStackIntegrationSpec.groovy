@@ -29,7 +29,7 @@ class DockerStackIntegrationSpec extends Specification {
     dockerClient = new DockerClientImpl()
 //        dockerClient.config.apiVersion = "v1.24"
     swarmAdvertiseAddr = new SwarmUtil().getAdvertiseAddr()
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
     dockerClient.pull(null, null, testImage)
     println "images: ${dockerClient.images().content}"
   }
@@ -50,7 +50,7 @@ class DockerStackIntegrationSpec extends Specification {
 
   def "deploy a new stack"() {
     given:
-    dockerClient.initSwarm(newSwarmConfig())
+    SwarmUtil.initSwarm(dockerClient, newSwarmConfig())
 
     def namespace = "new-stack"
     def config = new DeployStackConfig()
@@ -74,12 +74,12 @@ class DockerStackIntegrationSpec extends Specification {
 
     cleanup:
     performSilently { dockerClient.stackRm(namespace) }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "update an existing stack"() {
     given:
-    dockerClient.initSwarm(newSwarmConfig())
+    SwarmUtil.initSwarm(dockerClient, newSwarmConfig())
 
     def namespace = "existing-stack"
     def config = new DeployStackConfig()
@@ -114,12 +114,12 @@ class DockerStackIntegrationSpec extends Specification {
 
     cleanup:
     performSilently { dockerClient.stackRm(namespace) }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "list stacks"() {
     given:
-    dockerClient.initSwarm(newSwarmConfig())
+    SwarmUtil.initSwarm(dockerClient, newSwarmConfig())
 
     def namespace = "some-stack"
     def config = new DeployStackConfig()
@@ -143,12 +143,12 @@ class DockerStackIntegrationSpec extends Specification {
 
     cleanup:
     performSilently { dockerClient.stackRm(namespace) }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "list tasks in a stack"() {
     given:
-    dockerClient.initSwarm(newSwarmConfig())
+    SwarmUtil.initSwarm(dockerClient, newSwarmConfig())
 
     def namespace = "new-stack"
     def config = new DeployStackConfig()
@@ -172,12 +172,12 @@ class DockerStackIntegrationSpec extends Specification {
 
     cleanup:
     performSilently { dockerClient.stackRm(namespace) }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "list services in a stack"() {
     given:
-    dockerClient.initSwarm(newSwarmConfig())
+    SwarmUtil.initSwarm(dockerClient, newSwarmConfig())
 
     def namespace = "new-stack"
     def config = new DeployStackConfig()
@@ -201,12 +201,12 @@ class DockerStackIntegrationSpec extends Specification {
 
     cleanup:
     performSilently { dockerClient.stackRm(namespace) }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def "remove a stack"() {
     given:
-    dockerClient.initSwarm(newSwarmConfig())
+    SwarmUtil.initSwarm(dockerClient, newSwarmConfig())
 
     def namespace = "new-stack"
     def config = new DeployStackConfig()
@@ -234,7 +234,7 @@ class DockerStackIntegrationSpec extends Specification {
     services.isEmpty()
 
     cleanup:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def newSwarmConfig() {
