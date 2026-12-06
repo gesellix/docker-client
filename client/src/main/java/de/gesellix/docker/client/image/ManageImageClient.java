@@ -151,7 +151,9 @@ public class ManageImageClient implements ManageImage {
   @Override
   public void load(InputStream imagesTarball) {
     log.info("docker load");
-    client.getImageApi().imageLoad(null, imagesTarball);
+    ErrorDetectingCallback<CreateImageInfo> actualCallback = new ErrorDetectingCallback<>("Load", null, CreateImageInfo::getErrorDetail);
+    client.getImageApi().imageLoad(null, imagesTarball, actualCallback, null);
+    actualCallback.throwOnErrors();
   }
 
   /**
