@@ -37,7 +37,7 @@ class ManageImageClientCharacterizationTest extends Specification {
     1 * imageApi.imageBuild(null, null, null, null, null, null, null, null, true, null,
                             null, null, null, null, null, null, null, null, null, null, null,
                             ImageApi.ContentTypeImageBuild.ApplicationSlashXMinusTar, "auth", null, null, null, buildContext,
-                            null, null)
+                            _ as ErrorDetectingCallback, null)
   }
 
   def "build(callback, timeout, tag, buildContext) passes tag and timeout"() {
@@ -53,7 +53,7 @@ class ManageImageClientCharacterizationTest extends Specification {
     1 * imageApi.imageBuild(null, "my-tag", null, null, null, null, null, null, true, null,
                             null, null, null, null, null, null, null, null, null, null, null,
                             ImageApi.ContentTypeImageBuild.ApplicationSlashXMinusTar, "auth", null, null, null, buildContext,
-                            callback, 3000L)
+                            _ as ErrorDetectingCallback, 3000L)
   }
 
   def "build with all options passes them through"() {
@@ -69,7 +69,7 @@ class ManageImageClientCharacterizationTest extends Specification {
     1 * imageApi.imageBuild("Dockerfile.alt", "my-tag", null, null, true, true, null, "always", false, null,
                             null, null, null, null, null, null, '{"A":"1"}', null, null, '{"L":"2"}', null,
                             ImageApi.ContentTypeImageBuild.ApplicationSlashXMinusTar, "registry-config", null, null, null, buildContext,
-                            null, null)
+                            _ as ErrorDetectingCallback, null)
   }
 
   def "build treats an empty registry config like a missing one"() {
@@ -86,7 +86,7 @@ class ManageImageClientCharacterizationTest extends Specification {
     1 * imageApi.imageBuild(null, null, null, null, null, null, null, null, true, null,
                             null, null, null, null, null, null, null, null, null, null, null,
                             ImageApi.ContentTypeImageBuild.ApplicationSlashXMinusTar, "auth", null, null, null, buildContext,
-                            null, null)
+                            _ as ErrorDetectingCallback, null)
   }
 
   def "build rejects unknown content types"() {
@@ -147,8 +147,8 @@ class ManageImageClientCharacterizationTest extends Specification {
 
     then:
     // tag ?: "" , authBase64Encoded is passed through as is
-    1 * imageApi.imageCreate("image", null, null, "", null, null, null, null, null, null, null)
-    1 * imageApi.imageCreate("image", null, null, "", null, "", null, null, null, null, null)
+    1 * imageApi.imageCreate("image", null, null, "", null, null, null, null, null, _ as ErrorDetectingCallback, null)
+    1 * imageApi.imageCreate("image", null, null, "", null, "", null, null, null, _ as ErrorDetectingCallback, null)
   }
 
   def "push with empty auth falls back to '.' and empty registry does not tag"() {
@@ -157,7 +157,7 @@ class ManageImageClientCharacterizationTest extends Specification {
 
     then:
     0 * imageApi.imageTag(*_)
-    1 * imageApi.imagePush("image", ".", "1", null, null)
+    1 * imageApi.imagePush("image", ".", "1", _ as ErrorDetectingCallback, null)
   }
 
   def "push with registry tags the image first"() {
@@ -166,7 +166,7 @@ class ManageImageClientCharacterizationTest extends Specification {
 
     then:
     1 * imageApi.imageTag("image:1", "registry:5000/image", "1")
-    1 * imageApi.imagePush("registry:5000/image", ".", "1", null, 5L)
+    1 * imageApi.imagePush("registry:5000/image", ".", "1", _ as ErrorDetectingCallback, 5L)
   }
 
   def "importUrl and importStream default to empty repository and tag"() {
@@ -178,8 +178,8 @@ class ManageImageClientCharacterizationTest extends Specification {
     service.importStream(null, null, stream, null, null)
 
     then:
-    1 * imageApi.imageCreate(null, "http://example.com/img.tar", "", "", null, null, null, null, null, null, null)
-    1 * imageApi.imageCreate(null, "-", "", "", null, null, null, null, stream, null, null)
+    1 * imageApi.imageCreate(null, "http://example.com/img.tar", "", "", null, null, null, null, null, _ as ErrorDetectingCallback, null)
+    1 * imageApi.imageCreate(null, "-", "", "", null, null, null, null, stream, _ as ErrorDetectingCallback, null)
   }
 
   def "findImageId without tag uses 'latest' and falls back to the canonical name"() {

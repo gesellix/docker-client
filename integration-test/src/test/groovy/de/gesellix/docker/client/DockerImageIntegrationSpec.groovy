@@ -189,10 +189,11 @@ class DockerImageIntegrationSpec extends Specification {
 
     when:
     dockerClient.build(callback, Duration.of(1, ChronoUnit.MINUTES), newBuildContext(buildContextDir))
-    latch.await(2, TimeUnit.MINUTES)
 
     then:
-    notThrown(Exception)
+    def e = thrown(DockerStreamException)
+    e.message.matches("Build failed: .*(docker.io/)?missing/image.*")
+    and: "the callback still gets the error"
     infos.last().errorDetail.message.matches(".*(docker.io/)?missing/image.*")
   }
 
