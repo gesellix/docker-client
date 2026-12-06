@@ -115,6 +115,7 @@ public class ManageImageClient implements ManageImage {
     ImageApi.ContentTypeImageBuild contentTypeImageBuild = !isEmpty(contentType)
         ? ImageApi.ContentTypeImageBuild.valueOf(contentType)
         : ImageApi.ContentTypeImageBuild.ApplicationSlashXMinusTar;
+    ErrorDetectingCallback<BuildInfo> actualCallback = new ErrorDetectingCallback<>("Build", callback, BuildInfo::getErrorDetail);
     client.getImageApi().imageBuild(dockerfile,
         tag, null, null, quiet, nocache, null, pull,
         rm == null ? true : rm, null,
@@ -129,7 +130,8 @@ public class ManageImageClient implements ManageImage {
         null, null,
         null,
         buildContext,
-        callback, toMillis(timeout));
+        actualCallback, toMillis(timeout));
+    actualCallback.throwOnErrors();
   }
 
   @Override
@@ -232,6 +234,7 @@ public class ManageImageClient implements ManageImage {
                    String imageName, String tag, String authBase64Encoded) {
     log.info("docker pull '{}:{}'", imageName, tag);
 
+    ErrorDetectingCallback<CreateImageInfo> actualCallback = new ErrorDetectingCallback<>("Pull", callback, CreateImageInfo::getErrorDetail);
     client.getImageApi().imageCreate(
         imageName,
         null,
@@ -242,9 +245,10 @@ public class ManageImageClient implements ManageImage {
         null,
         null,
         null,
-        callback,
+        actualCallback,
         toMillis(timeout)
     );
+    actualCallback.throwOnErrors();
   }
 
   @Override
@@ -262,6 +266,7 @@ public class ManageImageClient implements ManageImage {
                         String url, String repository, String tag) {
     log.info("docker import '{}' into {}:{}", url, repository, tag);
 
+    ErrorDetectingCallback<CreateImageInfo> actualCallback = new ErrorDetectingCallback<>("Import", callback, CreateImageInfo::getErrorDetail);
     client.getImageApi().imageCreate(
         null,
         url,
@@ -272,9 +277,10 @@ public class ManageImageClient implements ManageImage {
         null,
         null,
         null,
-        callback,
+        actualCallback,
         toMillis(timeout)
     );
+    actualCallback.throwOnErrors();
   }
 
   @Override
@@ -292,6 +298,7 @@ public class ManageImageClient implements ManageImage {
                            InputStream stream, String repository, String tag) {
     log.info("docker import stream into {}:{}", repository, tag);
 
+    ErrorDetectingCallback<CreateImageInfo> actualCallback = new ErrorDetectingCallback<>("Import", callback, CreateImageInfo::getErrorDetail);
     client.getImageApi().imageCreate(
         null,
         "-",
@@ -302,9 +309,10 @@ public class ManageImageClient implements ManageImage {
         null,
         null,
         stream,
-        callback,
+        actualCallback,
         toMillis(timeout)
     );
+    actualCallback.throwOnErrors();
   }
 
   @Override
@@ -343,11 +351,13 @@ public class ManageImageClient implements ManageImage {
     }
     RepositoryAndTag repoAndTag = repositoryTagParser.parseRepositoryTag(actualImageName);
 
+    ErrorDetectingCallback<PushImageInfo> actualCallback = new ErrorDetectingCallback<>("Push", callback, PushImageInfo::getErrorDetail);
     client.getImageApi().imagePush(repoAndTag.repo,
         isEmpty(authBase64Encoded) ? "." : authBase64Encoded,
         repoAndTag.tag,
-        callback,
+        actualCallback,
         toMillis(timeout));
+    actualCallback.throwOnErrors();
   }
 
   @Override

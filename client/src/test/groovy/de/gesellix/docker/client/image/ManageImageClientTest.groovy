@@ -1,5 +1,12 @@
 package de.gesellix.docker.client.image
 
+import de.gesellix.docker.remote.api.core.StreamCallback
+import de.gesellix.docker.remote.api.PushImageInfo
+import de.gesellix.docker.remote.api.ImageID
+import de.gesellix.docker.remote.api.ErrorDetail
+import de.gesellix.docker.remote.api.CreateImageInfo
+import de.gesellix.docker.remote.api.BuildInfo
+import de.gesellix.docker.client.DockerStreamException
 import de.gesellix.docker.authentication.AuthConfig
 import de.gesellix.docker.client.authentication.ManageAuthentication
 import de.gesellix.docker.remote.api.EngineApiClient
@@ -50,7 +57,114 @@ class ManageImageClientTest extends Specification {
     1 * imageApi.imageBuild(null, null, null, null, null, null, null, null, true, null,
                             null, null, null, null, null, null, null, null, null, null, null,
                             ImageApi.ContentTypeImageBuild.ApplicationSlashXMinusTar, "base-64-encoded", null, null, null, buildContext,
-                            null, null)
+                            _ as ErrorDetectingCallback, null)
+  }
+
+  def "build fails with the errors reported in the stream"() {
+    given:
+    def imageApi = Mock(ImageApi)
+    client.imageApi >> imageApi
+    def received = []
+    def callback = new StreamCallback<BuildInfo>() {
+
+      @Override
+      void onNext(BuildInfo element) {
+        received << element
+      }
+    }
+
+    when:
+    service.build(callback, null, new ByteArrayInputStream([42] as byte[]))
+
+    then:
+    1 * imageApi.imageBuild(*_) >> { args ->
+      StreamCallback<BuildInfo> actual = args[-2]
+      actual.onNext(new BuildInfo(null, "Step 2/2 : RUN exit 3", null, null, null, null))
+      actual.onNext(new BuildInfo(null, null, new ErrorDetail(3, "The command '/bin/sh -c exit 3' returned a non-zero code: 3"), null, null, null))
+      actual.onFinished()
+    }
+
+    and:
+    def e = thrown(DockerStreamException)
+    e.message == "Build failed: The command '/bin/sh -c exit 3' returned a non-zero code: 3"
+    e.errors == [new ErrorDetail(3, "The command '/bin/sh -c exit 3' returned a non-zero code: 3")]
+    and: "the caller's callback still gets every event"
+    received.size() == 2
+  }
+
+  def "build without callback fails with the errors reported in the stream"() {
+    given:
+    def imageApi = Mock(ImageApi)
+    client.imageApi >> imageApi
+
+    when:
+    service.build(new ByteArrayInputStream([42] as byte[]))
+
+    then:
+    1 * imageApi.imageBuild(*_) >> { args ->
+      args[-2].onNext(new BuildInfo(null, null, new ErrorDetail(null, "failed to solve"), null, null, null))
+      args[-2].onFinished()
+    }
+
+    and:
+    def e = thrown(DockerStreamException)
+    e.message == "Build failed: failed to solve"
+  }
+
+  def "build succeeds without errors in the stream"() {
+    given:
+    def imageApi = Mock(ImageApi)
+    client.imageApi >> imageApi
+
+    when:
+    service.build(new ByteArrayInputStream([42] as byte[]))
+
+    then:
+    1 * imageApi.imageBuild(*_) >> { args ->
+      args[-2].onNext(new BuildInfo(null, null, null, null, null, new ImageID("sha256:1234")))
+      args[-2].onFinished()
+    }
+
+    and:
+    noExceptionThrown()
+  }
+
+  def "pull fails with the errors reported in the stream"() {
+    given:
+    def imageApi = Mock(ImageApi)
+    client.imageApi >> imageApi
+
+    when:
+    service.pull(null, null, "an-image")
+
+    then:
+    1 * imageApi.imageCreate(*_) >> { args ->
+      args[-2].onNext(new CreateImageInfo(null, new ErrorDetail(null, "manifest for an-image:latest not found"), null, null))
+      args[-2].onFinished()
+    }
+
+    and:
+    def e = thrown(DockerStreamException)
+    e.message == "Pull failed: manifest for an-image:latest not found"
+  }
+
+  def "push fails with the errors reported in the stream"() {
+    given:
+    def imageApi = Mock(ImageApi)
+    client.imageApi >> imageApi
+
+    when:
+    service.push("an-image")
+
+    then:
+    1 * imageApi.imagePush(*_) >> { args ->
+      args[-2].onNext(new PushImageInfo(new ErrorDetail(null, "denied: requested access to the resource is denied"), null, null))
+      args[-2].onFinished()
+    }
+
+    and:
+    def e = thrown(DockerStreamException)
+    e.message == "Push failed: denied: requested access to the resource is denied"
   }
 
   def "tag with defaults"() {
@@ -113,7 +227,7 @@ class ManageImageClientTest extends Specification {
     service.pull(null, null, "an-image")
 
     then:
-    1 * imageApi.imageCreate("an-image", null, null, "", null, ".", null, null, null, null, null)
+    1 * imageApi.imageCreate("an-image", null, null, "", null, ".", null, null, null, _ as ErrorDetectingCallback, null)
   }
 
   def "pull with tag"() {
@@ -126,7 +240,7 @@ class ManageImageClientTest extends Specification {
     service.pull(null, null, "an-image", "a-tag")
 
     then:
-    1 * imageApi.imageCreate("an-image", null, null, "a-tag", null, ".", null, null, null, null, null)
+    1 * imageApi.imageCreate("an-image", null, null, "a-tag", null, ".", null, null, null, _ as ErrorDetectingCallback, null)
   }
 
   def "pull with auth"() {
@@ -139,7 +253,7 @@ class ManageImageClientTest extends Specification {
     service.pull(null, null, "registry:port/an-image", "", "some-base64-encoded-auth")
 
     then:
-    1 * imageApi.imageCreate("registry:port/an-image", null, null, "", null, "some-base64-encoded-auth", null, null, null, null, null)
+    1 * imageApi.imageCreate("registry:port/an-image", null, null, "", null, "some-base64-encoded-auth", null, null, null, _ as ErrorDetectingCallback, null)
   }
 
   def "import from url"() {
@@ -157,7 +271,7 @@ class ManageImageClientTest extends Specification {
                              importUrl.toString(), "imported-from-url", "foo",
                              null, null, null, null,
                              null,
-                             null, null)
+                             _ as ErrorDetectingCallback, null)
   }
 
   def "import from stream"() {
@@ -175,7 +289,7 @@ class ManageImageClientTest extends Specification {
                              "-", "imported-from-stream", "foo",
                              null, null, null, null,
                              archive,
-                             null, null)
+                             _ as ErrorDetectingCallback, null)
   }
 
   def "save one repository"() {
