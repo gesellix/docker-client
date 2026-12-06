@@ -49,6 +49,16 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 #      - name: Debug
 #        run: ./gradlew checkDockerClient --info --stacktrace
+      - name: Docker version
+        # logs which engine the integration tests run against, and fails fast when it isn't running
+        shell: bash
+        run: |
+          for i in $(seq 1 12); do
+            docker version --format '{{.Server.Version}}' >/dev/null 2>&1 && break
+            echo "Docker engine not reachable yet ($i/12), retrying in 5s"
+            sleep 5
+          done
+          docker version
       - name: Start DNS watcher on Windows
         # switching the swarm mode on Windows breaks DNS lookups for about a second, see .github/dns-watch.ps1
         if: matrix.os == 'windows-latest'
