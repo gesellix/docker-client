@@ -16,6 +16,7 @@ import de.gesellix.docker.remote.api.core.Cancellable
 import de.gesellix.docker.remote.api.core.ClientException
 import de.gesellix.docker.remote.api.core.Frame
 import de.gesellix.docker.remote.api.core.StreamCallback
+import de.gesellix.docker.remote.api.core.StreamTimeoutException
 import de.gesellix.docker.websocket.DefaultWebSocketListener
 import groovy.json.JsonOutput
 import groovy.util.logging.Slf4j
@@ -837,6 +838,7 @@ class DockerContainerIntegrationSpec extends Specification {
   def "stats"() {
     given:
     def stats = []
+    def failures = []
     def latch = new CountDownLatch(1)
     def callback = new StreamCallback() {
 
@@ -849,7 +851,8 @@ class DockerContainerIntegrationSpec extends Specification {
 
       @Override
       void onFailed(Exception e) {
-        log.error("Stats failed", e)
+        // following the stats only ends with the timeout
+        failures.add(e)
         latch.countDown()
       }
 
@@ -869,6 +872,8 @@ class DockerContainerIntegrationSpec extends Specification {
     then:
     !stats.empty
     stats.first().blkio_stats
+    failures.size() == 1
+    failures.first() instanceof StreamTimeoutException
 
     cleanup:
     dockerClient.stop(containerId)
