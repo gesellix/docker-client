@@ -71,10 +71,8 @@ dependencies {
   testImplementation("org.slf4j:slf4j-api:[1.7,)")
   runtimeOnly("ch.qos.logback:logback-classic:${libs.versions.logbackVersionrange.get()}!!${libs.versions.logback.get()}")
 
-  testImplementation("de.gesellix:docker-registry:2.0.202612062222") {
-    // docker-registry pins its own docker-remote-api-client version; use the one from :client
-    exclude(group = "de.gesellix", module = "docker-remote-api-client")
-  }
+  // DockerRegistry, from the test fixtures of the remote api client; keep in step with :client
+  testImplementation(testFixtures("de.gesellix:docker-remote-api-client:2.0.202612062312"))
   testImplementation("de.gesellix:testutil:[2.0.0-202606131033,3)")
   testImplementation(libs.spock)
   testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
