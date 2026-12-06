@@ -19,7 +19,7 @@ class DockerServiceConfigIntegrationSpec extends Specification {
   def setupSpec() {
     dockerClient = new DockerClientImpl()
     swarmAdvertiseAddr = new SwarmUtil().getAdvertiseAddr()
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def cleanup() {
@@ -39,7 +39,7 @@ class DockerServiceConfigIntegrationSpec extends Specification {
   def "create, list, and remove a config"() {
     given:
     def swarmConfig = dockerClient.newSwarmInitRequest()
-    dockerClient.initSwarm(new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null))
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null))
 
     when:
     dockerClient.createConfig("test-config", "some-fancy-stuff".bytes)
@@ -53,7 +53,7 @@ class DockerServiceConfigIntegrationSpec extends Specification {
 
     cleanup:
     performSilently { dockerClient.rmConfig("test-config") }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def performSilently(Closure action) {

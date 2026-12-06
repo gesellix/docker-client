@@ -48,9 +48,9 @@ class DockerNetworkIntegrationSpec extends Specification {
   @Requires({ LocalDocker.supportsSwarmMode() })
   def "create overlay network"() {
     given:
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
     !dockerClient.networks().content.find { it.name == "test-net" }
-    dockerClient.initSwarm(new SwarmInitRequest(
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(
         "0.0.0.0",
         new SwarmUtil().getAdvertiseAddr(),
         null, null, null,
@@ -70,7 +70,7 @@ class DockerNetworkIntegrationSpec extends Specification {
 
     cleanup:
     performSilently { dockerClient.rmNetwork('test-net') }
-    performSilently { dockerClient.leaveSwarm(true) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 
   def performSilently(Closure action) {

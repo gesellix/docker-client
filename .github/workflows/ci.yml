@@ -26,7 +26,8 @@ jobs:
         java:
           - '21'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    # on Windows, the tests wait for the registry after each swarm mode change, see SwarmUtil
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,8 +49,19 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 #      - name: Debug
 #        run: ./gradlew checkDockerClient --info --stacktrace
+      - name: Start DNS watcher on Windows
+        # switching the swarm mode on Windows breaks DNS lookups for about a second, see .github/dns-watch.ps1
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          Start-Process pwsh -WindowStyle Hidden -ArgumentList '-NoProfile', '-File', '.github/dns-watch.ps1', '-LogFile', "$env:RUNNER_TEMP\dns-watch.log"
       - name: clean build
         run: ./gradlew clean build --info --stacktrace
+      - name: Show DNS watcher log on Windows
+        if: always() && matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          Get-Content "$env:RUNNER_TEMP\dns-watch.log" -ErrorAction Continue
       - name: Upload Test Results
         # see publish-test-results.yml for workflow that publishes test results without security issues for forks
         # https://github.com/marketplace/actions/publish-test-results#support-fork-repositories-and-dependabot-branches
