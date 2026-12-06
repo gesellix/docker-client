@@ -332,7 +332,27 @@ class ManageImageClientTest extends Specification {
     service.load(archive)
 
     then:
-    1 * imageApi.imageLoad(null, archive)
+    1 * imageApi.imageLoad(null, archive, _ as ErrorDetectingCallback, null)
+  }
+
+  def "load fails with the errors reported in the stream"() {
+    given:
+    def imageApi = Mock(ImageApi)
+    client.imageApi >> imageApi
+    def archive = Mock(InputStream)
+
+    when:
+    service.load(archive)
+
+    then:
+    1 * imageApi.imageLoad(null, archive, _, null) >> { args ->
+      args[2].onNext(new CreateImageInfo(null, new ErrorDetail(500, "unexpected EOF"), null, null))
+      args[2].onFinished()
+    }
+
+    and:
+    def e = thrown(DockerStreamException)
+    e.message == "Load failed: unexpected EOF"
   }
 
   def "inspect image"() {

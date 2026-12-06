@@ -533,6 +533,16 @@ class DockerImageIntegrationSpec extends Specification {
     dockerClient.rmi(imageId)
   }
 
+  def "load fails when the engine reports an error"() {
+    when:
+    dockerClient.load(new ByteArrayInputStream("not a tar archive".bytes))
+
+    then:
+    def e = thrown(DockerStreamException)
+    e.message.startsWith("Load failed: ")
+    !e.errors.isEmpty()
+  }
+
   def "inspect image"() {
     given:
     dockerClient.pull(null, null, CONSTANTS.imageRepo, CONSTANTS.imageTag)
