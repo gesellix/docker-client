@@ -62,7 +62,7 @@ class DockerClientImplIntegrationSpec extends Specification {
     info.indexServerAddress == "https://index.docker.io/v1/"
     info.ipv4Forwarding
     info.labels == null || info.labels == [] || info.labels.any { it.startsWith("com.docker.desktop.address=") }
-    info.loggingDriver == "json-file"
+    info.loggingDriver in ["json-file", "local"]
     info.memTotal > 0
     info.memoryLimit != nativeWindows
     info.noProxy == "" || info.noProxy == "hubproxy.docker.internal" || info.noProxy == "*.local, 169.254/16"
