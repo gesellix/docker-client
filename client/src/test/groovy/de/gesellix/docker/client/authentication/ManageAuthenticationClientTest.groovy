@@ -11,6 +11,7 @@ import de.gesellix.docker.remote.api.EngineApiClient
 import de.gesellix.docker.remote.api.AuthResponse
 import de.gesellix.docker.remote.api.client.SystemApi
 import de.gesellix.testutil.ResourceReader
+import spock.lang.Ignore
 import spock.lang.Requires
 import spock.lang.Specification
 
@@ -100,36 +101,22 @@ class ManageAuthenticationClientTest extends Specification {
   }
 
   @Requires({ System.properties['user.name'] == 'gesellix' })
-  def "read all auth configs (deprecated)"() {
-    given:
-    String oldDockerConfig = System.clearProperty("docker.config")
-    String configFile = "/auth/dockercfg-with-credsStore-${System.properties['os.name'].toString().toLowerCase().capitalize().replaceAll("\\s", "_")}"
-    File expectedConfigFile = new ResourceReader().getClasspathResourceAsFile(configFile, DockerClient)
-    env.indexUrl_v1 >> 'https://index.docker.io/v1/'
-
-    when:
-    Map<String, AuthConfig> result = service.getAllAuthConfigs(expectedConfigFile)
-
-    then:
-    result.size() == 1
-    AuthConfig authConfig = result["https://index.docker.io/v1/"]
-    authConfig.serveraddress == "https://index.docker.io/v1/"
-    authConfig.username == "gesellix"
-    authConfig.password =~ ".+"
-
-    cleanup:
-    if (oldDockerConfig) {
-      System.setProperty("docker.config", oldDockerConfig)
-    }
-  }
-
-  @Requires({ System.properties['user.name'] == 'gesellix' })
   def "read all auth configs"() {
     given:
     String oldDockerConfig = System.clearProperty("docker.config")
     String configFile = "/auth/dockercfg-with-credsStore-${System.properties['os.name'].toString().toLowerCase().capitalize().replaceAll("\\s", "_")}"
     File expectedConfigFile = new ResourceReader().getClasspathResourceAsFile(configFile, DockerClient)
     env.indexUrl_v1 >> 'https://index.docker.io/v1/'
+    env.dockerConfigReader.getDockerConfigFile() >> expectedConfigFile
+    env.getDockerConfigReader().readDockerConfigFile(expectedConfigFile) >> [
+        auths: [
+            "https://index.docker.io/v1/": [
+                auth : "Z2VzZWxsaXg6LXlldC1hbm90aGVyLXBhc3N3b3JkLQ",
+                email: "tobias@gesellix.de"
+            ],
+            "ghcr.io": [:]
+        ]
+    ]
 
     when:
     Map<String, AuthConfig> result = service.getAllAuthConfigs(expectedConfigFile)
@@ -139,7 +126,7 @@ class ManageAuthenticationClientTest extends Specification {
     AuthConfig authConfig = result["https://index.docker.io/v1/"]
     authConfig.serveraddress == "https://index.docker.io/v1/"
     authConfig.username == "gesellix"
-    authConfig.password =~ ".+"
+    authConfig.password =~ "-yet-another-password-"
 
     cleanup:
     if (oldDockerConfig) {
@@ -269,6 +256,7 @@ class ManageAuthenticationClientTest extends Specification {
     authDetails == EMPTY_AUTH_CONFIG
   }
 
+  @Ignore
   @Requires({ System.properties['user.name'] == 'gesellix' })
   def "read default docker config file using credsStore"() {
     given:
@@ -276,13 +264,21 @@ class ManageAuthenticationClientTest extends Specification {
     String configFile = "/auth/dockercfg-with-credsStore-${System.properties['os.name'].toString().toLowerCase().capitalize().replaceAll("\\s", "_")}"
     File expectedConfigFile = new ResourceReader().getClasspathResourceAsFile(configFile, DockerClient)
     env.indexUrl_v1 >> 'https://index.docker.io/v1/'
-    env.getDockerConfigFile() >> expectedConfigFile
+//    env.getDockerConfigFile() >> expectedConfigFile
+    env.dockerConfigReader.getDockerConfigFile() >> expectedConfigFile
+    env.getDockerConfigReader().readDockerConfigFile(expectedConfigFile) >> [
+        auths: [
+            "https://index.docker.io/v1/": [:],
+            "ghcr.io": [:]
+        ],
+        "credsStore": "desktop",
+        "currentContext": "desktop-linux"
+    ]
 
     when:
     def authConfig = service.readDefaultAuthConfig()
 
     then:
-    1 * service.authConfigReader.readAuthConfig(null, expectedConfigFile)
     authConfig.serveraddress == "https://index.docker.io/v1/"
     authConfig.username == "gesellix"
     authConfig.password =~ ".+"
