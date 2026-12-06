@@ -13,12 +13,12 @@ dependencies {
   constraints {
     implementation("de.gesellix:docker-filesocket") {
       version {
-        strictly("[2.0.0-202606131111,)")
+        strictly("[2.0.0-202606131111,3)")
       }
     }
     implementation(libs.remoteApi) {
       version {
-        strictly("[2.0.0-202606131148,)")
+        strictly("[2.0.0-202606131148,3)")
       }
     }
     implementation(libs.slf4j) {
@@ -71,8 +71,11 @@ dependencies {
   testImplementation("org.slf4j:slf4j-api:[1.7,)")
   runtimeOnly("ch.qos.logback:logback-classic:${libs.versions.logbackVersionrange.get()}!!${libs.versions.logback.get()}")
 
-  testImplementation("de.gesellix:docker-registry:2.0.202611282234")
-  testImplementation("de.gesellix:testutil:[2.0.0-202606131033,)")
+  testImplementation("de.gesellix:docker-registry:2.0.202612062222") {
+    // docker-registry pins its own docker-remote-api-client version; use the one from :client
+    exclude(group = "de.gesellix", module = "docker-remote-api-client")
+  }
+  testImplementation("de.gesellix:testutil:[2.0.0-202606131033,3)")
   testImplementation(libs.spock)
   testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
   testRuntimeOnly("net.bytebuddy:byte-buddy:1.18.17")

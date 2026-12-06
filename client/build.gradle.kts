@@ -15,12 +15,12 @@ dependencies {
   constraints {
     implementation("de.gesellix:docker-filesocket") {
       version {
-        strictly("[2.0.0-202606131111,)")
+        strictly("[2.0.0-202606131111,3)")
       }
     }
     implementation(libs.remoteApi) {
       version {
-        strictly("[2.0.0-202606131148,)")
+        strictly("[2.0.0-202606131148,3)")
       }
     }
     implementation(libs.slf4j) {
@@ -65,7 +65,7 @@ dependencies {
 
   // TODO consider changing this from api to implementation.
   // The change would require to move api.core client classes like `ClientException` to another module.
-  api("de.gesellix:docker-remote-api-client:2.0.202612061653")
+  api("de.gesellix:docker-remote-api-client:2.0.202612062216")
   implementation("de.gesellix:docker-filesocket:2.0.202612061116")
   api(libs.remoteApi)
   api("de.gesellix:docker-compose:2.0.202611291831")
@@ -85,7 +85,7 @@ dependencies {
 
   implementation("org.bouncycastle:bcpkix-jdk18on:1.87")
 
-  testImplementation("de.gesellix:testutil:[2.0.0-202606131033,)")
+  testImplementation("de.gesellix:testutil:[2.0.0-202606131033,3)")
 
   testImplementation("org.junit.platform:junit-platform-launcher:6.1.3")
   // Groovy is only needed for the Spock tests, the library itself is plain Java.
