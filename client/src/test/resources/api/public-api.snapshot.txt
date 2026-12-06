@@ -138,6 +138,7 @@ public class de.gesellix.docker.client.DockerClientImpl implements de.gesellix.d
   de.gesellix.docker.engine.DockerClientConfig getDockerClientConfig()
   de.gesellix.docker.engine.DockerEnv getEnv()
   de.gesellix.docker.remote.api.EngineApiClient getEngineApiClient()
+  de.gesellix.docker.remote.api.Service awaitServiceConverged(java.lang.String, java.time.Duration)
   de.gesellix.docker.remote.api.SwarmInitRequest newSwarmInitRequest()
   java.lang.String encodeAuthConfig(de.gesellix.docker.authentication.AuthConfig)
   java.lang.String encodeAuthConfigs(java.util.Map<java.lang.String, de.gesellix.docker.authentication.AuthConfig>)
@@ -457,6 +458,7 @@ public class de.gesellix.docker.client.service.ManageServiceClient implements de
   de.gesellix.docker.client.EngineResponseContent<java.util.List<de.gesellix.docker.remote.api.Service>> services(java.util.Map<java.lang.String, java.lang.Object>)
   de.gesellix.docker.client.EngineResponseContent<java.util.List<de.gesellix.docker.remote.api.Task>> tasksOfService(java.lang.String)
   de.gesellix.docker.client.EngineResponseContent<java.util.List<de.gesellix.docker.remote.api.Task>> tasksOfService(java.lang.String, java.util.Map<java.lang.String, java.lang.Object>)
+  de.gesellix.docker.remote.api.Service awaitServiceConverged(java.lang.String, java.time.Duration)
   void rmService(java.lang.String)
 }
 

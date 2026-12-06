@@ -8,6 +8,7 @@ import de.gesellix.docker.remote.api.ServiceUpdateRequest;
 import de.gesellix.docker.remote.api.ServiceUpdateResponse;
 import de.gesellix.docker.remote.api.Task;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -18,6 +19,22 @@ public interface ManageService {
   EngineResponseContent<ServiceCreateResponse> createService(ServiceCreateRequest serviceSpec, String encodedRegistryAuth);
 
   EngineResponseContent<Service> inspectService(String name);
+
+  /**
+   * Waits until the service has converged, like {@code docker service create} or {@code docker service update}
+   * without {@code --detach}: all its up-to-date tasks are running and stay running for the update monitor
+   * period ({@code UpdateConfig.Monitor}, 5 seconds by default).
+   * <p>
+   * Supports replicated and global services. A rollback is not a failure: check the {@code UpdateStatus}
+   * of the returned service.
+   *
+   * @param name    the service's id or name
+   * @param timeout how long to wait at most
+   * @return the service, as inspected after it converged
+   * @throws ServiceConvergenceException when the update or its rollback was paused, the service mode isn't
+   *                                     supported, or the service didn't converge before the timeout
+   */
+  Service awaitServiceConverged(String name, Duration timeout);
 
   EngineResponseContent<List<Service>> services(Map<String, Object> query);
 

@@ -10,6 +10,7 @@ import de.gesellix.docker.remote.api.ServiceSpecMode
 import de.gesellix.docker.remote.api.ServiceSpecModeReplicated
 import de.gesellix.docker.remote.api.ServiceSpecUpdateConfig
 import de.gesellix.docker.remote.api.ServiceUpdateRequest
+import de.gesellix.docker.remote.api.ServiceUpdateStatus
 import de.gesellix.docker.remote.api.SwarmInitRequest
 import de.gesellix.docker.remote.api.SwarmJoinRequest
 import de.gesellix.docker.remote.api.SwarmSpec
@@ -438,6 +439,92 @@ class DockerSwarmIntegrationSpec extends Specification {
     cleanup:
     performSilently { dockerClient.rmService(serviceSpec.name) }
     performSilently { awaitServiceRemoved(serviceSpec.name) }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
+  }
+
+  def "await a service to converge"() {
+    given:
+    def swarmConfig = dockerClient.newSwarmInitRequest()
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    def serviceConfig = new ServiceCreateRequest().tap { s ->
+      s.name = "converge-service"
+      s.taskTemplate = new TaskSpec().tap { t ->
+        t.containerSpec = new TaskSpecContainerSpec().tap { c ->
+          c.image = TestConstants.CONSTANTS.imageName
+        }
+      }
+      s.mode = new ServiceSpecMode().tap { m ->
+        m.replicated = new ServiceSpecModeReplicated(2)
+      }
+      s.updateConfig = new ServiceSpecUpdateConfig().tap { u ->
+        u.monitor = Duration.ofSeconds(1).toNanos()
+      }
+    }
+    String serviceId = dockerClient.createService(serviceConfig).content.ID
+
+    when:
+    def service = dockerClient.awaitServiceConverged(serviceId, Duration.ofMinutes(2))
+
+    then:
+    service.ID == serviceId
+    def runningTasks = dockerClient.tasksOfService(serviceId, [filters: ["desired-state": ["running"]]]).content
+        .findAll { it.status.state == TaskState.Running }
+    runningTasks.size() == 2
+
+    cleanup:
+    performSilently { dockerClient.rmService("converge-service") }
+    performSilently { awaitServiceRemoved("converge-service") }
+    performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
+  }
+
+  def "await a service to converge after its update was rolled back"() {
+    given:
+    def swarmConfig = dockerClient.newSwarmInitRequest()
+    SwarmUtil.initSwarm(dockerClient, new SwarmInitRequest(swarmConfig.listenAddr, swarmAdvertiseAddr, null, null, null, null, null, null)).content
+    def updateConfig = new ServiceSpecUpdateConfig().tap { u ->
+      u.failureAction = ServiceSpecUpdateConfig.FailureAction.Rollback
+      u.monitor = Duration.ofSeconds(3).toNanos()
+    }
+    def serviceConfig = new ServiceCreateRequest().tap { s ->
+      s.name = "rollback-service"
+      s.taskTemplate = new TaskSpec().tap { t ->
+        t.containerSpec = new TaskSpecContainerSpec().tap { c ->
+          c.image = TestConstants.CONSTANTS.imageName
+        }
+      }
+      s.mode = new ServiceSpecMode().tap { m ->
+        m.replicated = new ServiceSpecModeReplicated(1)
+      }
+      s.updateConfig = updateConfig
+    }
+    String serviceId = dockerClient.createService(serviceConfig).content.ID
+    dockerClient.awaitServiceConverged(serviceId, Duration.ofMinutes(2))
+
+    and: "an update whose task can't start"
+    def inspectService = dockerClient.inspectService(serviceId).content
+    def failingUpdate = new ServiceUpdateRequest().tap { s ->
+      s.name = inspectService.spec.name
+      s.mode = inspectService.spec.mode
+      s.updateConfig = updateConfig
+      s.taskTemplate = new TaskSpec().tap { t ->
+        t.containerSpec = new TaskSpecContainerSpec().tap { c ->
+          c.image = TestConstants.CONSTANTS.imageName
+          c.command = ["command-does-not-exist"]
+        }
+      }
+    }
+    dockerClient.updateService(serviceId, inspectService.version.index, failingUpdate)
+
+    when:
+    def service = dockerClient.awaitServiceConverged(serviceId, Duration.ofMinutes(2))
+
+    then:
+    service.updateStatus.state == ServiceUpdateStatus.State.RollbackCompleted
+    service.spec.taskTemplate.containerSpec.command == null
+
+    cleanup:
+    performSilently { dockerClient.rmService("rollback-service") }
+    performSilently { awaitServiceRemoved("rollback-service") }
     performSilently { SwarmUtil.leaveSwarm(dockerClient, true) }
   }
 

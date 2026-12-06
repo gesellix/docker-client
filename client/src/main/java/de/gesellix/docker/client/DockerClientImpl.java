@@ -1209,6 +1209,11 @@ public class DockerClientImpl implements DockerClient {
   }
 
   @Override
+  public Service awaitServiceConverged(String name, Duration timeout) {
+    return manageService.awaitServiceConverged(name, timeout);
+  }
+
+  @Override
   public EngineResponseContent<List<Service>> services(Map<String, Object> query) {
     return manageService.services(query);
   }

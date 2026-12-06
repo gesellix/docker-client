@@ -16,6 +16,7 @@ import de.gesellix.util.QueryParameterEncoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -94,6 +95,12 @@ public class ManageServiceClient implements ManageService {
     log.info("docker service inspect");
     Service serviceInspect = client.getServiceApi().serviceInspect(name, null);
     return new EngineResponseContent<>(serviceInspect);
+  }
+
+  @Override
+  public Service awaitServiceConverged(String name, Duration timeout) {
+    log.info("docker service converge {}", name);
+    return new ServiceConvergence(client).await(name, timeout);
   }
 
   @Override
