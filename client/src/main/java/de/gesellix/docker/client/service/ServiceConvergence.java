@@ -72,7 +72,7 @@ class ServiceConvergence {
   /**
    * @param service the service's id or name
    * @param timeout how long to wait at most
-   * @return the service, as inspected after it converged
+   * @return the service, as inspected after it converged and the swarm reported a running update or rollback as done
    * @throws ServiceConvergenceException when the update or the rollback was paused, the service mode isn't
    *                                     supported, or the service didn't converge before the timeout
    */
@@ -85,9 +85,17 @@ class ServiceConvergence {
       Service inspected = client.getServiceApi().serviceInspect(service, false);
       Duration monitor = monitor(inspected.getSpec());
 
+      // The swarm reports an update or rollback as done only after its own monitor period,
+      // which may be longer than ours (e.g. RollbackConfig.Monitor): wait for it, so that
+      // the returned service shows the final state.
+      boolean inProgress = false;
       ServiceUpdateStatus updateStatus = inspected.getUpdateStatus();
       if (updateStatus != null && updateStatus.getState() != null) {
         switch (updateStatus.getState()) {
+          case Updating:
+          case RollbackStarted:
+            inProgress = true;
+            break;
           case Completed:
             // like the Docker CLI: the swarm reports the update as done
             if (!converged) {
@@ -103,7 +111,7 @@ class ServiceConvergence {
         }
       }
 
-      if (converged && System.nanoTime() - convergedAt >= monitor.toNanos()) {
+      if (converged && !inProgress && System.nanoTime() - convergedAt >= monitor.toNanos()) {
         log.info("Service {} converged", service);
         return inspected;
       }
