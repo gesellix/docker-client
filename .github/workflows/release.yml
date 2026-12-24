@@ -6,6 +6,8 @@ on:
       - released
 #      - published
 
+permissions: {}
+
 jobs:
   event-file:
     # https://github.com/marketplace/actions/publish-test-results#support-fork-repositories-and-dependabot-branches
@@ -18,6 +20,10 @@ jobs:
           name: event-file
           path: ${{ github.event_path }}
   release:
+    permissions:
+      contents: read
+      # publishing to GitHub Packages
+      packages: write
     strategy:
       matrix:
         os:

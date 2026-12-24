@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+
+permissions: {}
+
 jobs:
   event-file:
     # https://github.com/marketplace/actions/publish-test-results#support-fork-repositories-and-dependabot-branches
@@ -16,6 +19,11 @@ jobs:
           name: event-file
           path: ${{ github.event_path }}
   publish:
+    permissions:
+      # submitting the dependency graph (gradle/actions/setup-gradle)
+      contents: write
+      # publishing to GitHub Packages
+      packages: write
     strategy:
       matrix:
         os:
