@@ -157,6 +157,8 @@ publishing {
 }
 
 signing {
+  // snapshots are published without a signature
+  isRequired = project.version != "unspecified"
   val signingKey: String? by project
   val signingPassword: String? by project
   useInMemoryPgpKeys(signingKey, signingPassword)
