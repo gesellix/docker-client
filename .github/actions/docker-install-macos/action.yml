@@ -1,25 +1,62 @@
 ---
 name: "Install Docker on macOS"
-description: "Performs an unattended install of Docker Desktop for MacOS"
-# Deprecated: Colima will be pre-installed: https://github.com/actions/runner-images/pull/6285
+description: "Installs the Docker CLI, Lima, and Colima from prebuilt binaries, and starts Colima. Requires an Intel runner."
+# Homebrew has no bottles for the Docker tools on Intel runners anymore. It builds them and the Go toolchain
+# from source, which takes 8 to 15 minutes. That's why we download the official binaries.
+#
+# Dependabot doesn't update these versions. To update them, change the version along with its checksum:
+# - Lima: SHA256SUMS at https://github.com/lima-vm/lima/releases
+# - Colima: colima-Darwin-x86_64.sha256sum at https://github.com/abiosoft/colima/releases
+# - Docker CLI: https://download.docker.com/mac/static/stable/x86_64/ (no published checksum, use `shasum -a 256`)
 runs:
   using: "composite"
   steps:
-    - run: brew install docker colima
+    - name: Check the architecture
+      # The arm64 runners don't support nested virtualization, so Colima cannot start its VM there.
       shell: bash
-    - run: colima start
+      run: |
+        if [ "$(uname -sm)" != "Darwin x86_64" ]; then
+          echo "::error::Expected an Intel macOS runner, but got $(uname -sm)"
+          exit 1
+        fi
+    - name: Install the Docker CLI, Lima, and Colima
       shell: bash
-# Deprecated: we're now using Colima https://github.com/abiosoft/colima
-#runs:
-#  using: "composite"
-#  steps:
-#    # From https://github.com/docker/for-mac/issues/2359#issuecomment-943131345
-#    - run: |
-#        brew install --cask docker
-#        sudo /Applications/Docker.app/Contents/MacOS/Docker --unattended --install-privileged-components
-#        open -a /Applications/Docker.app --args --unattended --accept-license
-#        while ! /Applications/Docker.app/Contents/Resources/bin/docker info &>/dev/null; do sleep 1; done
-#      shell: bash
+      env:
+        LIMA_VERSION: "2.3.2"
+        LIMA_SHA256: "ee8fdd7001c04ae27056b212cef451a5453fa9533858a2d74773dc8a179f9f6f"
+        COLIMA_VERSION: "0.10.3"
+        COLIMA_SHA256: "3082737fe8a98afda11cba7d9a20b6e56fe80c6153464beda04bec630758770b"
+        DOCKER_VERSION: "29.10.2"
+        DOCKER_SHA256: "9c6e016313cca6e838e902a8506e3da2aed0ebcbe0f1d40ca483e65e5523a14d"
+      run: |
+        download() {
+          curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$3" "$1"
+          echo "$2  $3" | shasum -a 256 -c -
+        }
+
+        tools="$RUNNER_TEMP/docker-tools"
+        downloads="$RUNNER_TEMP/docker-downloads"
+        mkdir -p "$tools/bin" "$downloads"
+
+        download "https://github.com/lima-vm/lima/releases/download/v${LIMA_VERSION}/lima-${LIMA_VERSION}-Darwin-x86_64.tar.gz" "$LIMA_SHA256" "$downloads/lima.tar.gz"
+        download "https://github.com/abiosoft/colima/releases/download/v${COLIMA_VERSION}/colima-Darwin-x86_64" "$COLIMA_SHA256" "$downloads/colima"
+        download "https://download.docker.com/mac/static/stable/x86_64/docker-${DOCKER_VERSION}.tgz" "$DOCKER_SHA256" "$downloads/docker.tgz"
+
+        # limactl finds its templates and guest agents relative to its own location
+        tar -xzf "$downloads/lima.tar.gz" -C "$tools"
+        tar -xzf "$downloads/docker.tgz" -C "$tools/bin" --strip-components 1 docker/docker
+        install -m 0755 "$downloads/colima" "$tools/bin/colima"
+
+        echo "$tools/bin" >> "$GITHUB_PATH"
+    - name: Start Colima
+      shell: bash
+      run: |
+        colima start \
+          --cpu "$(sysctl -n hw.ncpu)" \
+          --memory "$(($(sysctl -n hw.memsize) / 1024 / 1024 / 1024))" \
+          --arch x86_64 \
+          --vm-type=vz \
+          --mount-type=virtiofs
 branding:
   icon: "tag"
   color: "blue"
