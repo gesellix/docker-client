@@ -6,8 +6,14 @@ on:
     # "weekly" https://crontab.guru/every-week
     - cron: "0 0 * * 0"
 
+permissions: {}
+
 jobs:
   update-gradle-wrapper:
+    permissions:
+      # pushing the branch and opening the pull request
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
