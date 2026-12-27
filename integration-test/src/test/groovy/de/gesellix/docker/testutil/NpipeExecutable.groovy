@@ -13,7 +13,7 @@ import java.nio.file.Files
 @Slf4j
 class NpipeExecutable {
 
-  static final String IMAGE = "ghcr.io/docker-client/npipe:2.1.1"
+  static final String IMAGE = "ghcr.io/docker-client/test-image:1.0.0"
 
   File createNpipeExe(DockerClient docker) {
     // A unique container name and target directory per call: leftovers of an aborted run

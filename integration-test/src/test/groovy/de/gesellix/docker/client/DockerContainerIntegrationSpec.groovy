@@ -1099,12 +1099,16 @@ class DockerContainerIntegrationSpec extends Specification {
   "attach (websocket)"() {
     given:
     def tcpClient = dockerClient
-    String socatId
+    String proxyId
     if (LocalDocker.isUnixSocket()) {
-      // use a socat "tcp proxy" to test the websocket communication
-      dockerClient.pull(null, null, "ghcr.io/docker-client/socat", "1.0.0")
-      def socatContainerConfig = new ContainerCreateRequest().tap { c ->
-        c.image = "ghcr.io/docker-client/socat:1.0.0"
+      // use a "tcp proxy" to test the websocket communication
+      dockerClient.pull(null, null, CONSTANTS.imageRepo, CONSTANTS.imageTag)
+      def proxyContainerConfig = new ContainerCreateRequest().tap { c ->
+        c.image = CONSTANTS.imageName
+        c.entrypoint = ["/proxy"]
+        // the default user has no access to the Docker socket
+        c.user = "root"
+        c.exposedPorts = ["2375/tcp": [:]]
         c.tty = true
         c.openStdin = true
         c.hostConfig = new HostConfig().tap { h ->
@@ -1113,11 +1117,11 @@ class DockerContainerIntegrationSpec extends Specification {
           h.binds = ["/var/run/docker.sock:/var/run/docker.sock"]
         }
       }
-      def socatInfo = dockerClient.run(socatContainerConfig)
-      socatId = socatInfo.content.id
-      def socatContainerDetails = dockerClient.inspectContainer(socatId).content
-      def socatContainerPort = socatContainerDetails.networkSettings.ports['2375/tcp'].hostPort.first()
-      tcpClient = new DockerClientImpl("tcp://localhost:${socatContainerPort}")
+      def proxyInfo = dockerClient.run(proxyContainerConfig)
+      proxyId = proxyInfo.content.id
+      def proxyContainerDetails = dockerClient.inspectContainer(proxyId).content
+      def proxyContainerPort = proxyContainerDetails.networkSettings.ports['2375/tcp'].hostPort.first()
+      tcpClient = new DockerClientImpl("tcp://localhost:${proxyContainerPort}")
       assert tcpClient.ping().content == "OK"
     }
 
@@ -1186,8 +1190,8 @@ class DockerContainerIntegrationSpec extends Specification {
     webSocketReference?.get()?.close(NORMAL_CLOSURE.code, "cleanup")
     dockerClient.stop(containerId)
 
-    if (socatId) {
-      dockerClient.stop(socatId)
+    if (proxyId) {
+      dockerClient.stop(proxyId)
     }
   }
 
