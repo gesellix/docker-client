@@ -54,6 +54,21 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 #      - name: Debug
 #        run: ./gradlew checkDockerClient --info --stacktrace
+      - name: Start Docker on Windows
+        # sometimes, the Docker service isn't running, and waiting for it doesn't help
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          Get-Service docker | Format-List Name, Status, StartType
+          try {
+            Start-Service docker
+          }
+          catch {
+            Write-Output "::warning::Could not start the Docker service: $_"
+            Get-Service docker | Format-List Name, Status, StartType
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'docker' } -MaxEvents 20 -ErrorAction Continue | Format-List TimeCreated, Message
+            Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Service Control Manager' } -MaxEvents 20 -ErrorAction Continue | Format-List TimeCreated, Message
+          }
       - name: Docker version
         # logs which engine the integration tests run against, and fails fast when it isn't running
         shell: bash
