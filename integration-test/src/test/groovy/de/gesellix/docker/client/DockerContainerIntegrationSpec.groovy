@@ -1102,9 +1102,9 @@ class DockerContainerIntegrationSpec extends Specification {
     String socatId
     if (LocalDocker.isUnixSocket()) {
       // use a socat "tcp proxy" to test the websocket communication
-      dockerClient.pull(null, null, "gesellix/socat", "os-linux")
+      dockerClient.pull(null, null, "ghcr.io/docker-client/socat", "1.0.0")
       def socatContainerConfig = new ContainerCreateRequest().tap { c ->
-        c.image = "gesellix/socat:os-linux"
+        c.image = "ghcr.io/docker-client/socat:1.0.0"
         c.tty = true
         c.openStdin = true
         c.hostConfig = new HostConfig().tap { h ->

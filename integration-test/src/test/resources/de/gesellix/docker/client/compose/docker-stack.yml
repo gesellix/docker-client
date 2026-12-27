@@ -2,7 +2,7 @@
 version: "3.9"
 services:
   service:
-    image: gesellix/echo-server:${IMAGE_VERSION}
+    image: ghcr.io/docker-client/echo-server:${IMAGE_VERSION}
     command: "-"
     deploy:
       endpoint_mode: vip

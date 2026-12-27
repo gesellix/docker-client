@@ -13,15 +13,15 @@ class TestConstants {
   static TestConstants CONSTANTS = new TestConstants()
 
   TestConstants() {
-    // docker inspect --format "{{ json .RepoDigests }}" gesellix/echo-server:2.0.0-202606131519
-    imageDigest = "gesellix/echo-server@sha256:2b721139e29a631c701f544855c0a466caad1e591433b5fa91f4988a8a52277a"
+    // docker inspect --format "{{ json .RepoDigests }}" ghcr.io/docker-client/echo-server:2.1.1
+    imageDigest = "ghcr.io/docker-client/echo-server@sha256:70a624b83e5dad272ad4cffbd00d1b51a89086ab1cb35126f93d2198f7e4ecc0"
     if (LocalDocker.isNativeWindows()) {
       volumeTarget = "C:/my-volume"
     } else {
       volumeTarget = "/my-volume"
     }
-    imageRepo = "gesellix/echo-server"
-    imageTag = "2.0.0-202606131519"
+    imageRepo = "ghcr.io/docker-client/echo-server"
+    imageTag = "2.1.1"
     imageName = "$imageRepo:$imageTag"
 
     versionDetails = [

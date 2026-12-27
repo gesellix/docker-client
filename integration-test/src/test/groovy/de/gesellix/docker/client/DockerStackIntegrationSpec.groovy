@@ -23,7 +23,7 @@ class DockerStackIntegrationSpec extends Specification {
 
   static String swarmAdvertiseAddr
 
-  static String testImage = "gesellix/echo-server:${TestConstants.CONSTANTS.imageTag}"
+  static String testImage = TestConstants.CONSTANTS.imageName
 
   def setupSpec() {
     dockerClient = new DockerClientImpl()

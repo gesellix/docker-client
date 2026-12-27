@@ -17,7 +17,7 @@ import java.util.concurrent.CountDownLatch
 import static java.util.concurrent.TimeUnit.SECONDS
 
 /**
- * Talks HTTP to a test server (npipe.exe, see https://github.com/gesellix/go-npipe) listening on a named pipe.
+ * Talks HTTP to a test server (npipe.exe, see https://github.com/docker-client/test-images) listening on a named pipe.
  * The server isn't a Docker engine: it echoes requests as plain text, prefixed with "[echo]".
  */
 @Slf4j

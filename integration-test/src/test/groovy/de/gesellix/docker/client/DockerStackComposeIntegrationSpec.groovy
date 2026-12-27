@@ -80,7 +80,7 @@ class DockerStackComposeIntegrationSpec extends Specification {
 
     containerSpec.args == ['-']
     containerSpec.env == ['SOME_VAR=' + environment.SOME_VAR]
-    containerSpec.image =~ "gesellix/echo-server:${environment.IMAGE_VERSION}(@sha256:[a-f0-9]{64})?"
+    containerSpec.image =~ "${TestConstants.CONSTANTS.imageRepo}:${environment.IMAGE_VERSION}(@sha256:[a-f0-9]{64})?"
     containerSpec.labels == ['com.docker.stack.namespace': namespace]
     containerSpec.mounts == [
         new Mount(
