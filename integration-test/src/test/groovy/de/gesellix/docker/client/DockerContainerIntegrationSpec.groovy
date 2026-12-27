@@ -885,13 +885,19 @@ class DockerContainerIntegrationSpec extends Specification {
     given:
     List<Frame> logs = []
     def latch = new CountDownLatch(1)
+    def isExpected = { Frame frame ->
+      frame.streamType == Frame.StreamType.STDOUT && frame.payloadAsString.contains("Listening and serving HTTP")
+    }
     def callback = new StreamCallback<Frame>() {
 
       @Override
       void onNext(Frame element) {
         log.info(element?.toString())
         logs.add(element)
-        latch.countDown()
+        // the server may still be starting, so the expected line isn't necessarily the first one
+        if (isExpected(element)) {
+          latch.countDown()
+        }
       }
 
       @Override
@@ -917,9 +923,7 @@ class DockerContainerIntegrationSpec extends Specification {
 
     then:
     !logs.empty
-    logs.any {
-      it.streamType == Frame.StreamType.STDOUT && it.payloadAsString.contains("Listening and serving HTTP")
-    }
+    logs.any { isExpected(it) }
 
     cleanup:
     dockerClient.stop(containerId)
