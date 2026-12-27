@@ -717,6 +717,7 @@ class DockerImageIntegrationSpec extends Specification {
 
   def "search"() {
     when:
+    // ghcr.io doesn't support searching, so we look for the former test image on the Docker Hub
     def searchResult = dockerClient.search("echo-server", 100)
 
     then:
@@ -727,7 +728,7 @@ class DockerImageIntegrationSpec extends Specification {
           it.automated == false &&
           it.official == false &&
 //            it.is_trusted == true &&
-          it.name == CONSTANTS.imageRepo &&
+          it.name == "gesellix/echo-server" &&
           it.starCount == 0
         }
   }

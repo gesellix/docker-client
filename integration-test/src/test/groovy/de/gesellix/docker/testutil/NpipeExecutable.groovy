@@ -8,12 +8,12 @@ import groovy.util.logging.Slf4j
 import java.nio.file.Files
 
 /**
- * Extracts the npipe.exe test server (see https://github.com/gesellix/go-npipe) from its image.
+ * Extracts the npipe.exe test server (see https://github.com/docker-client/test-images) from its image.
  */
 @Slf4j
 class NpipeExecutable {
 
-  static final String IMAGE = "gesellix/npipe:2.0.202608152202"
+  static final String IMAGE = "ghcr.io/docker-client/npipe:2.1.1"
 
   File createNpipeExe(DockerClient docker) {
     // A unique container name and target directory per call: leftovers of an aborted run
