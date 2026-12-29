@@ -1,0 +1,12 @@
+# Which job may receive which release secrets, see
+# https://github.com/gesellix/placet. The secrets themselves are not in this
+# repository, not even encrypted: the maintainer keeps them in a local vault.
+format: 1
+
+[release]
+workflow:      .github/workflows/release.yml
+job:           release
+environment:   release
+ref:           refs/tags/v*
+secrets:       gpg-signing-key gpg-signing-password sonatype-username sonatype-password
+protected-ref: true

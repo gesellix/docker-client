@@ -19,19 +19,18 @@ jobs:
         with:
           name: event-file
           path: ${{ github.event_path }}
+  # The name of this job is part of .placet/delivery.
   release:
+    runs-on: ubuntu-latest
+    environment: release
+    # includes up to 15 minutes of waiting for the maintainer
+    timeout-minutes: 40
     permissions:
       contents: read
+      # binds the delivery of the secrets to this job
+      id-token: write
       # publishing to GitHub Packages
       packages: write
-    strategy:
-      matrix:
-        os:
-          - ubuntu-latest
-        java:
-          - '21'
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,34 +40,78 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'zulu'
-          java-version: ${{ matrix.java }}
+          java-version: '21'
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           # a manipulated cache entry must not end up in a published artifact
           cache-disabled: true
-#      - name: Install Docker on macOS
-#        uses: douglascamata/setup-docker-macos-action@v1-alpha
       - name: Set artifact version
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
           echo "RELEASE_VERSION=${TAG_NAME#v}" >> "$GITHUB_ENV"
-      - name: build publish
-        run: ./gradlew clean build publish closeAndReleaseStagingRepositories -x :integration-test:check --info --stacktrace -Pversion="$RELEASE_VERSION"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ORG_GRADLE_PROJECT_signingKey: ${{ secrets.GPG_SIGNING_KEY }}
-          ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.GPG_SIGNING_PASSWORD }}
-          SONATYPE_STAGING_PROFILE_ID: ${{ secrets.SONATYPE_STAGING_PROFILE_ID }}
-          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
-          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+      # Before the secrets arrive, so that a failing test does not ask for them.
+      - name: build
+        run: ./gradlew clean build -x :integration-test:check --info --stacktrace -Pversion="$RELEASE_VERSION"
       - name: Upload Test Results
         # see publish-test-results.yml for workflow that publishes test results without security issues for forks
         # https://github.com/marketplace/actions/publish-test-results#support-fork-repositories-and-dependabot-branches
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Test Results (Java ${{ matrix.java }} on ${{ matrix.os }})
+          name: Test Results (Java 21 on ubuntu-latest)
           path: '**/build/test-results/test/TEST-*.xml'
+      # Only warns: Maven Central has accepted releases signed with the expired key.
+      - name: Check the expiry date of the signing key
+        continue-on-error: true
+        env:
+          FINGERPRINT: 124E7C55FA2800A3FECED63EAD16CE5AAC101DED
+          WARN_DAYS: 60
+        run: |
+          title="::warning title=PGP signing key::"
+          if ! curl -fsS --retry 2 --max-time 20 -o "$RUNNER_TEMP/signing-key.asc" "https://keys.openpgp.org/vks/v1/by-fingerprint/$FINGERPRINT"; then
+            echo "${title}Could not read the key from keys.openpgp.org, its expiry date was not checked."
+            exit 0
+          fi
+          # field 7 of the "pub" line: the expiry date in seconds since 1970, empty without one
+          pub="$(gpg --show-keys --with-colons "$RUNNER_TEMP/signing-key.asc" | grep -m 1 '^pub:')"
+          expires="$(cut -d: -f7 <<< "$pub")"
+          if [ -z "$expires" ]; then
+            echo "The signing key has no expiry date."
+            exit 0
+          fi
+          day="$(date -u -d "@$expires" +%F)"
+          days=$(( (expires - $(date +%s)) / 86400 ))
+          if [ "$expires" -le "$(date +%s)" ]; then
+            echo "${title}The published key expired on $day. Extend it, see RELEASE.md."
+          elif [ "$days" -lt "$WARN_DAYS" ]; then
+            echo "${title}The published key expires on $day, in $days days. Extend it, see RELEASE.md."
+          else
+            echo "The signing key expires on $day, in $days days."
+          fi
+      # Waits until a maintainer runs "placet deliver", see RELEASE.md.
+      - name: Receive the release secrets
+        id: secrets
+        uses: gesellix/placet/receive@1fe7d9b0f45b0a867a2b3b3826140a96582489f4 # v0.9.0
+        with:
+          secrets: gpg-signing-key gpg-signing-password sonatype-username sonatype-password
+          timeout: 15m
+      - name: publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SECRETS_DIR: ${{ steps.secrets.outputs.secrets-dir }}
+        # --no-daemon: no process that knows the secrets stays behind
+        run: |
+          ORG_GRADLE_PROJECT_signingKey="$(cat "$SECRETS_DIR/gpg-signing-key")"
+          ORG_GRADLE_PROJECT_signingPassword="$(cat "$SECRETS_DIR/gpg-signing-password")"
+          SONATYPE_USERNAME="$(cat "$SECRETS_DIR/sonatype-username")"
+          SONATYPE_PASSWORD="$(cat "$SECRETS_DIR/sonatype-password")"
+          export ORG_GRADLE_PROJECT_signingKey ORG_GRADLE_PROJECT_signingPassword SONATYPE_USERNAME SONATYPE_PASSWORD
+          ./gradlew --no-daemon publish closeAndReleaseStagingRepositories --info --stacktrace -Pversion="$RELEASE_VERSION"
+      - name: Remove the release secrets
+        if: always()
+        uses: gesellix/placet/cleanup@1fe7d9b0f45b0a867a2b3b3826140a96582489f4 # v0.9.0
+        with:
+          dir: ${{ steps.secrets.outputs.dir }}
 ...

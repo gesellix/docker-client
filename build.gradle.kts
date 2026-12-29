@@ -76,7 +76,8 @@ nexusPublishing {
     if (!isSnapshot) {
       sonatype {
         // 'sonatype' is pre-configured for Sonatype Nexus (OSSRH) which is used for The Central Repository
-        stagingProfileId.set(System.getenv("SONATYPE_STAGING_PROFILE_ID") ?: findProperty("sonatype.staging.profile.id")) //can reduce execution time by even 10 seconds
+        // optional, can reduce execution time by even 10 seconds; without it, the plugin looks the profile up by the group
+        stagingProfileId.set((System.getenv("SONATYPE_STAGING_PROFILE_ID") ?: findProperty("sonatype.staging.profile.id"))?.ifBlank { null })
         username.set(System.getenv("SONATYPE_USERNAME") ?: findProperty("sonatype.username"))
         password.set(System.getenv("SONATYPE_PASSWORD") ?: findProperty("sonatype.password"))
         nexusUrl.set(uri("https://ossrh-staging-api.central.sonatype.com/service/local/"))
